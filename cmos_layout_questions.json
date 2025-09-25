@@ -1,0 +1,224 @@
+{
+  "questions": [
+    {
+      "title": "CMOS版图基础概念",
+    "question_content": "在CMOS模拟集成电路版图设计中，以下哪个说法是正确的？",
+    "question_type": "choice",
+    "correct_answer": "A",
+    "options": "[\"A. NMOS和PMOS晶体管需要不同的衬底偏置\", \"B. 所有晶体管都可以使用相同的衬底\", \"C. 衬底偏置对电路性能没有影响\", \"D. 只有NMOS需要衬底偏置\"]",
+    "reward_stars": 2,
+    "time_limit": 60,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图匹配设计",
+    "question_content": "在CMOS模拟电路中，为了实现良好的匹配性能，以下哪种版图设计方法最有效？",
+    "question_type": "choice",
+    "correct_answer": "A",
+    "options": "[\"A. 使用共质心布局和叉指结构\", \"B. 将所有器件放在一起\", \"C. 使用不同的器件尺寸\", \"D. 随意放置器件\"]",
+    "reward_stars": 3,
+    "time_limit": 90,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "差分对版图设计",
+    "question_content": "设计差分对电路时，为了最小化失配，应该采用哪种版图布局策略？",
+    "question_type": "choice",
+    "correct_answer": "A,C",
+    "options": "[\"A. 使用共质心布局\", \"B. 将两个晶体管并排放置\", \"C. 保持相同的器件方向\", \"D. 使用不同的器件尺寸\"]",
+    "reward_stars": 3,
+    "time_limit": 90,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "电流镜版图优化",
+    "question_content": "在电流镜电路中，如何通过版图设计来改善电流匹配精度？请详细说明版图设计的关键要点。",
+    "question_type": "open",
+    "correct_answer": "",
+    "options": "",
+    "reward_stars": 4,
+    "time_limit": 120,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图寄生参数",
+    "question_content": "在CMOS版图设计中，以下哪种寄生参数对高频性能影响最大？",
+    "question_type": "choice",
+    "correct_answer": "B",
+    "options": "[\"A. 衬底电阻\", \"B. 栅极寄生电容\", \"C. 源漏电阻\", \"D. 接触电阻\"]",
+    "reward_stars": 2,
+    "time_limit": 60,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图对称性设计",
+    "question_content": "在设计对称的模拟电路版图时，应该注意哪些关键因素？",
+    "question_type": "choice",
+    "correct_answer": "A,B,C",
+    "options": "[\"A. 保持器件尺寸的一致性\", \"B. 确保版图的几何对称性\", \"C. 考虑工艺梯度的影响\", \"D. 使用不同的器件类型\"]",
+    "reward_stars": 3,
+    "time_limit": 90,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图连线设计",
+    "question_content": "在CMOS模拟版图中，为了减少连线寄生效应，应该采用哪种连线策略？",
+    "question_type": "choice",
+    "correct_answer": "A",
+    "options": "[\"A. 使用最短路径和适当的线宽\", \"B. 使用最粗的连线\", \"C. 随意连线\", \"D. 使用最细的连线\"]",
+    "reward_stars": 2,
+    "time_limit": 60,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图热效应",
+    "question_content": "在CMOS模拟版图设计中，如何考虑热效应对电路性能的影响？请说明版图设计中的热管理策略。",
+    "question_type": "open",
+    "correct_answer": "",
+    "options": "",
+    "reward_stars": 4,
+    "time_limit": 120,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图工艺考虑",
+    "question_content": "在CMOS版图设计中，以下哪种工艺因素对器件匹配性能影响最大？",
+    "question_type": "choice",
+    "correct_answer": "A",
+    "options": "[\"A. 工艺梯度\", \"B. 器件尺寸\", \"C. 连线材料\", \"D. 衬底类型\"]",
+    "reward_stars": 2,
+    "time_limit": 60,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图验证规则",
+    "question_content": "在CMOS版图设计中，以下哪些是必须遵守的设计规则？",
+    "question_type": "choice",
+    "correct_answer": "A,B,C,D",
+    "options": "[\"A. 最小线宽规则\", \"B. 最小间距规则\", \"C. 最小面积规则\", \"D. 最小包围规则\"]",
+    "reward_stars": 3,
+    "time_limit": 90,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图层次结构",
+    "question_content": "在CMOS版图设计中，如何合理组织版图的层次结构以提高设计效率？",
+    "question_type": "open",
+    "correct_answer": "",
+    "options": "",
+    "reward_stars": 3,
+    "time_limit": 100,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图噪声考虑",
+    "question_content": "在CMOS模拟版图设计中，如何通过版图设计来减少噪声影响？",
+    "question_type": "choice",
+    "correct_answer": "A,B",
+    "options": "[\"A. 使用屏蔽层隔离敏感电路\", \"B. 合理布局减少耦合\", \"C. 增加器件尺寸\", \"D. 使用更粗的连线\"]",
+    "reward_stars": 3,
+    "time_limit": 90,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图可靠性设计",
+    "question_content": "在CMOS版图设计中，如何提高电路的可靠性？请说明版图设计中的可靠性考虑因素。",
+    "question_type": "open",
+    "correct_answer": "",
+    "options": "",
+    "reward_stars": 4,
+    "time_limit": 120,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图面积优化",
+    "question_content": "在CMOS模拟版图设计中，如何在保证性能的前提下优化版图面积？",
+    "question_type": "choice",
+    "correct_answer": "A,B,C",
+    "options": "[\"A. 合理布局器件\", \"B. 优化连线路径\", \"C. 使用紧凑的器件结构\", \"D. 随意放置器件\"]",
+    "reward_stars": 3,
+    "time_limit": 90,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图测试考虑",
+    "question_content": "在CMOS版图设计中，如何考虑测试和调试的便利性？",
+    "question_type": "open",
+    "correct_answer": "",
+    "options": "",
+    "reward_stars": 3,
+    "time_limit": 100,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图工艺兼容性",
+    "question_content": "在设计CMOS版图时，如何确保与不同工艺节点的兼容性？",
+    "question_type": "choice",
+    "correct_answer": "A,B",
+    "options": "[\"A. 使用参数化设计\", \"B. 遵循标准设计规则\", \"C. 固定器件尺寸\", \"D. 忽略工艺差异\"]",
+    "reward_stars": 3,
+    "time_limit": 90,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图电源设计",
+    "question_content": "在CMOS模拟版图中，如何设计电源和地线网络以降低电源噪声？",
+    "question_type": "open",
+    "correct_answer": "",
+    "options": "",
+    "reward_stars": 4,
+    "time_limit": 120,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图信号完整性",
+    "question_content": "在CMOS版图设计中，如何保证信号完整性？",
+    "question_type": "choice",
+    "correct_answer": "A,B,C",
+    "options": "[\"A. 合理设计连线阻抗\", \"B. 减少信号串扰\", \"C. 优化信号路径\", \"D. 增加器件尺寸\"]",
+    "reward_stars": 3,
+    "time_limit": 90,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图电磁兼容性",
+    "question_content": "在CMOS版图设计中，如何考虑电磁兼容性(EMC)问题？",
+    "question_type": "open",
+    "correct_answer": "",
+    "options": "",
+    "reward_stars": 4,
+    "time_limit": 120,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图设计工具",
+    "question_content": "在CMOS版图设计中，以下哪些工具是常用的版图设计工具？",
+    "question_type": "choice",
+    "correct_answer": "A,B,C",
+    "options": "[\"A. Cadence Virtuoso\", \"B. Synopsys IC Compiler\", \"C. Mentor Graphics Calibre\", \"D. Microsoft Word\"]",
+    "reward_stars": 2,
+    "time_limit": 60,
+    "class_name": "",
+    "creator_id": 1
+  }
+  ]
+}

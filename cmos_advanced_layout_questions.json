@@ -1,0 +1,224 @@
+{
+  "questions": [
+    {
+      "title": "CMOS运算放大器版图设计",
+    "question_content": "在设计CMOS运算放大器的版图时，如何通过版图设计来优化运放的性能参数？请详细说明版图设计的关键技术。",
+    "question_type": "open",
+    "correct_answer": "",
+    "options": "",
+    "reward_stars": 5,
+    "time_limit": 150,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图匹配精度分析",
+    "question_content": "在CMOS模拟版图中，影响器件匹配精度的主要因素有哪些？",
+    "question_type": "choice",
+    "correct_answer": "A,B,C,D",
+    "options": "[\"A. 工艺梯度\", \"B. 版图布局\", \"C. 器件尺寸\", \"D. 环境温度\"]",
+    "reward_stars": 3,
+    "time_limit": 90,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图寄生效应建模",
+    "question_content": "在CMOS版图设计中，如何准确建模和仿真版图寄生效应？",
+    "question_type": "open",
+    "correct_answer": "",
+    "options": "",
+    "reward_stars": 4,
+    "time_limit": 120,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图设计规则检查",
+    "question_content": "在CMOS版图设计中，DRC(Design Rule Check)检查包括哪些主要内容？",
+    "question_type": "choice",
+    "correct_answer": "A,B,C",
+    "options": "[\"A. 最小线宽检查\", \"B. 最小间距检查\", \"C. 最小面积检查\", \"D. 颜色检查\"]",
+    "reward_stars": 2,
+    "time_limit": 60,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图LVS验证",
+    "question_content": "在CMOS版图设计中，LVS(Layout Versus Schematic)验证的目的是什么？",
+    "question_type": "choice",
+    "correct_answer": "A",
+    "options": "[\"A. 确保版图与电路图的一致性\", \"B. 检查版图的美观性\", \"C. 验证器件的颜色\", \"D. 检查连线的粗细\"]",
+    "reward_stars": 2,
+    "time_limit": 60,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图工艺角分析",
+    "question_content": "在CMOS版图设计中，如何进行工艺角(Corner)分析以确保电路的鲁棒性？",
+    "question_type": "open",
+    "correct_answer": "",
+    "options": "",
+    "reward_stars": 4,
+    "time_limit": 120,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图热分析",
+    "question_content": "在CMOS版图设计中，如何进行热分析以确保电路的热稳定性？",
+    "question_type": "choice",
+    "correct_answer": "A,B",
+    "options": "[\"A. 分析器件的功耗分布\", \"B. 考虑热传导路径\", \"C. 检查器件颜色\", \"D. 验证连线长度\"]",
+    "reward_stars": 3,
+    "time_limit": 90,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图噪声分析",
+    "question_content": "在CMOS模拟版图设计中，如何通过版图设计来减少噪声影响？请说明具体的版图技术。",
+    "question_type": "open",
+    "correct_answer": "",
+    "options": "",
+    "reward_stars": 4,
+    "time_limit": 120,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图可靠性设计",
+    "question_content": "在CMOS版图设计中，如何提高电路的长期可靠性？",
+    "question_type": "choice",
+    "correct_answer": "A,B,C",
+    "options": "[\"A. 避免热点集中\", \"B. 合理设计器件尺寸\", \"C. 考虑电迁移效应\", \"D. 使用最细的连线\"]",
+    "reward_stars": 3,
+    "time_limit": 90,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图面积优化技术",
+    "question_content": "在CMOS版图设计中，有哪些技术可以优化版图面积而不影响电路性能？",
+    "question_type": "open",
+    "correct_answer": "",
+    "options": "",
+    "reward_stars": 4,
+    "time_limit": 120,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图层次化设计",
+    "question_content": "在CMOS版图设计中，如何合理使用层次化设计来提高设计效率？",
+    "question_type": "choice",
+    "correct_answer": "A,B,C",
+    "options": "[\"A. 使用标准单元库\", \"B. 模块化设计\", \"C. 参数化设计\", \"D. 随意设计\"]",
+    "reward_stars": 3,
+    "time_limit": 90,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图信号完整性设计",
+    "question_content": "在CMOS版图设计中，如何保证高速信号的完整性？",
+    "question_type": "open",
+    "correct_answer": "",
+    "options": "",
+    "reward_stars": 4,
+    "time_limit": 120,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图电源完整性",
+    "question_content": "在CMOS版图设计中，如何设计电源分配网络以确保电源完整性？",
+    "question_type": "choice",
+    "correct_answer": "A,B,C",
+    "options": "[\"A. 使用多层电源平面\", \"B. 合理设计去耦电容\", \"C. 优化电源路径\", \"D. 使用最细的电源线\"]",
+    "reward_stars": 3,
+    "time_limit": 90,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图电磁兼容性设计",
+    "question_content": "在CMOS版图设计中，如何考虑电磁兼容性(EMC)问题？请说明具体的版图设计策略。",
+    "question_type": "open",
+    "correct_answer": "",
+    "options": "",
+    "reward_stars": 4,
+    "time_limit": 120,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图测试性设计",
+    "question_content": "在CMOS版图设计中，如何考虑测试和调试的便利性？",
+    "question_type": "choice",
+    "correct_answer": "A,B,C",
+    "options": "[\"A. 添加测试点\", \"B. 设计扫描链\", \"C. 预留调试接口\", \"D. 隐藏关键信号\"]",
+    "reward_stars": 3,
+    "time_limit": 90,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图工艺兼容性设计",
+    "question_content": "在设计CMOS版图时，如何确保与不同工艺节点的兼容性？",
+    "question_type": "open",
+    "correct_answer": "",
+    "options": "",
+    "reward_stars": 4,
+    "time_limit": 120,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图设计自动化",
+    "question_content": "在CMOS版图设计中，如何利用自动化工具提高设计效率？",
+    "question_type": "choice",
+    "correct_answer": "A,B,C",
+    "options": "[\"A. 使用版图生成器\", \"B. 自动化DRC检查\", \"C. 参数化设计\", \"D. 手工绘制所有图形\"]",
+    "reward_stars": 3,
+    "time_limit": 90,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图质量保证",
+    "question_content": "在CMOS版图设计中，如何建立有效的质量保证体系？",
+    "question_type": "open",
+    "correct_answer": "",
+    "options": "",
+    "reward_stars": 4,
+    "time_limit": 120,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图设计最佳实践",
+    "question_content": "在CMOS版图设计中，有哪些最佳实践可以提高设计质量？",
+    "question_type": "choice",
+    "correct_answer": "A,B,C,D",
+    "options": "[\"A. 遵循设计规则\", \"B. 使用标准单元\", \"C. 进行充分验证\", \"D. 文档化设计过程\"]",
+    "reward_stars": 3,
+    "time_limit": 90,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图设计趋势",
+    "question_content": "在CMOS版图设计中，当前有哪些新的设计趋势和技术发展方向？",
+    "question_type": "open",
+    "correct_answer": "",
+    "options": "",
+    "reward_stars": 4,
+    "time_limit": 120,
+    "class_name": "",
+    "creator_id": 1
+  }
+  ]
+}

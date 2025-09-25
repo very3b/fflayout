@@ -1,0 +1,206 @@
+{
+  "export_time": "2024-12-19T11:00:00",
+  "total_questions": 20,
+  "questions": [
+    {
+      "title": "Linux文件权限详解",
+      "question_content": "在Linux系统中，文件权限rwxr-xr--对应的数字权限是什么？",
+      "question_type": "choice",
+      "correct_answer": "B",
+      "options": "[\"754\", \"754\", \"755\", \"644\"]",
+      "reward_stars": 2,
+      "time_limit": 60,
+      "class_name": ""
+    },
+    {
+      "title": "Linux目录权限",
+      "question_content": "在Linux系统中，目录的读权限(r)允许用户做什么？",
+      "question_type": "choice",
+      "correct_answer": "A",
+      "options": "[\"列出目录内容\", \"进入目录\", \"在目录中创建文件\", \"删除目录\"]",
+      "reward_stars": 2,
+      "time_limit": 60,
+      "class_name": ""
+    },
+    {
+      "title": "Linux进程状态",
+      "question_content": "在Linux系统中，以下哪些是进程的可能状态？",
+      "question_type": "choice",
+      "correct_answer": "A,B,C",
+      "options": "[\"Running\", \"Sleeping\", \"Stopped\", \"Finished\"]",
+      "reward_stars": 3,
+      "time_limit": 90,
+      "class_name": ""
+    },
+    {
+      "title": "Linux文件系统类型",
+      "question_content": "在Linux系统中，以下哪些是常见的文件系统类型？",
+      "question_type": "choice",
+      "correct_answer": "A,B,C",
+      "options": "[\"ext4\", \"xfs\", \"btrfs\", \"ntfs\"]",
+      "reward_stars": 2,
+      "time_limit": 60,
+      "class_name": ""
+    },
+    {
+      "title": "Linux网络配置",
+      "question_content": "在Linux系统中，以下哪个命令可以查看网络接口信息？",
+      "question_type": "choice",
+      "correct_answer": "A,B",
+      "options": "[\"ip addr\", \"ifconfig\", \"netstat\", \"ping\"]",
+      "reward_stars": 2,
+      "time_limit": 60,
+      "class_name": ""
+    },
+    {
+      "title": "Linux服务管理",
+      "question_content": "在Linux系统中，以下哪个命令可以启动系统服务？",
+      "question_type": "choice",
+      "correct_answer": "A,B",
+      "options": "[\"systemctl start\", \"service start\", \"init start\", \"start\"]",
+      "reward_stars": 2,
+      "time_limit": 60,
+      "class_name": ""
+    },
+    {
+      "title": "Linux日志管理",
+      "question_content": "在Linux系统中，系统日志通常存储在哪个目录？",
+      "question_type": "choice",
+      "correct_answer": "A",
+      "options": "[\"/var/log\", \"/etc/log\", \"/usr/log\", \"/tmp/log\"]",
+      "reward_stars": 2,
+      "time_limit": 60,
+      "class_name": ""
+    },
+    {
+      "title": "Linux包管理",
+      "question_content": "在Ubuntu/Debian系统中，以下哪个命令可以安装软件包？",
+      "question_type": "choice",
+      "correct_answer": "A",
+      "options": "[\"apt install\", \"yum install\", \"rpm -i\", \"make install\"]",
+      "reward_stars": 2,
+      "time_limit": 60,
+      "class_name": ""
+    },
+    {
+      "title": "Linux环境变量",
+      "question_content": "在Linux系统中，以下哪个命令可以查看环境变量？",
+      "question_type": "choice",
+      "correct_answer": "A,B",
+      "options": "[\"env\", \"printenv\", \"set\", \"export\"]",
+      "reward_stars": 2,
+      "time_limit": 60,
+      "class_name": ""
+    },
+    {
+      "title": "Linux文件查找",
+      "question_content": "在Linux系统中，以下哪个命令可以按文件名查找文件？",
+      "question_type": "choice",
+      "correct_answer": "A,B",
+      "options": "[\"find\", \"locate\", \"grep\", \"which\"]",
+      "reward_stars": 2,
+      "time_limit": 60,
+      "class_name": ""
+    },
+    {
+      "title": "Linux文本处理高级技巧",
+      "question_content": "请说明如何使用sed命令批量替换文件中的文本内容，并举例说明。",
+      "question_type": "open",
+      "correct_answer": "",
+      "options": "",
+      "reward_stars": 4,
+      "time_limit": 150,
+      "class_name": ""
+    },
+    {
+      "title": "Linux系统监控",
+      "question_content": "请描述如何使用Linux命令监控系统性能，包括CPU、内存、磁盘和网络的使用情况。",
+      "question_type": "open",
+      "correct_answer": "",
+      "options": "",
+      "reward_stars": 4,
+      "time_limit": 150,
+      "class_name": ""
+    },
+    {
+      "title": "Linux安全配置",
+      "question_content": "请说明如何配置Linux系统的防火墙规则，包括iptables的基本用法和常见规则设置。",
+      "question_type": "open",
+      "correct_answer": "",
+      "options": "",
+      "reward_stars": 5,
+      "time_limit": 180,
+      "class_name": ""
+    },
+    {
+      "title": "Linux自动化脚本",
+      "question_content": "请编写一个bash脚本，实现以下功能：自动备份指定目录到远程服务器，并记录备份日志。",
+      "question_type": "open",
+      "correct_answer": "",
+      "options": "",
+      "reward_stars": 5,
+      "time_limit": 180,
+      "class_name": ""
+    },
+    {
+      "title": "Linux故障排除",
+      "question_content": "当Linux系统出现性能问题时，请描述你的故障排除思路和常用的诊断命令。",
+      "question_type": "open",
+      "correct_answer": "",
+      "options": "",
+      "reward_stars": 4,
+      "time_limit": 150,
+      "class_name": ""
+    },
+    {
+      "title": "Linux容器技术",
+      "question_content": "请说明Docker在Linux系统中的基本使用方法，包括镜像管理和容器操作。",
+      "question_type": "open",
+      "correct_answer": "",
+      "options": "",
+      "reward_stars": 5,
+      "time_limit": 180,
+      "class_name": ""
+    },
+    {
+      "title": "Linux网络服务配置",
+      "question_content": "请描述如何配置Apache或Nginx Web服务器，包括虚拟主机配置和SSL证书安装。",
+      "question_type": "open",
+      "correct_answer": "",
+      "options": "",
+      "reward_stars": 5,
+      "time_limit": 180,
+      "class_name": ""
+    },
+    {
+      "title": "Linux数据库管理",
+      "question_content": "请说明如何在Linux系统中安装和配置MySQL或PostgreSQL数据库，包括用户权限管理。",
+      "question_type": "open",
+      "correct_answer": "",
+      "options": "",
+      "reward_stars": 4,
+      "time_limit": 150,
+      "class_name": ""
+    },
+    {
+      "title": "Linux集群管理",
+      "question_content": "请描述Linux集群的基本概念和配置方法，包括负载均衡和高可用性配置。",
+      "question_type": "open",
+      "correct_answer": "",
+      "options": "",
+      "reward_stars": 5,
+      "time_limit": 180,
+      "class_name": ""
+    },
+    {
+      "title": "Linux性能优化",
+      "question_content": "请说明Linux系统性能优化的常用方法，包括内核参数调优和应用程序优化。",
+      "question_type": "open",
+      "correct_answer": "",
+      "options": "",
+      "reward_stars": 5,
+      "time_limit": 180,
+      "class_name": ""
+    }
+  ]
+}

@@ -1,0 +1,402 @@
+{% extends "base.html" %}
+
+{% block title %}问答活动结果 - {{ activity.question_content.split('】')[0].replace('【', '') }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="fas fa-chart-bar text-primary"></i>
+                    问答活动结果
+                </h2>
+                <div>
+                    <a href="{{ url_for('qa.index') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> 返回列表
+                    </a>
+                    <a href="{{ url_for('qa.result', activity_id=activity.id) }}" class="btn btn-info">
+                        <i class="fas fa-eye"></i> 查看详情
+                    </a>
+                </div>
+            </div>
+
+            <!-- 活动信息 -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle"></i>
+                        活动信息
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>活动标题：</strong>{{ activity.question_content.split('】')[0].replace('【', '') }}</p>
+                            <p><strong>题目类型：</strong>
+                                {% if activity.question_type == 'choice' %}
+                                    <span class="badge bg-info">选择题</span>
+                                {% else %}
+                                    <span class="badge bg-warning">开放式抢答题</span>
+                                {% endif %}
+                            </p>
+                            <p><strong>奖励星星：</strong>{{ activity.reward_stars }} ⭐</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>时间限制：</strong>{{ activity.time_limit }} 秒</p>
+                            <p><strong>状态：</strong>
+                                {% if activity.status == 'active' %}
+                                    <span class="badge bg-success">进行中</span>
+                                {% elif activity.status == 'finished' %}
+                                    <span class="badge bg-secondary">已结束</span>
+                                {% else %}
+                                    <span class="badge bg-warning">{{ activity.status }}</span>
+                                {% endif %}
+                            </p>
+                            <p><strong>创建时间：</strong>{{ activity.created_at }}</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 题目内容 -->
+                    <div class="mt-3">
+                        <h6><strong>题目内容：</strong></h6>
+                        <div class="border p-3 bg-light">
+                            {{ activity.question_content | safe }}
+                        </div>
+                    </div>
+                    
+                    {% if activity.question_type == 'choice' and activity.options %}
+                        <div class="mt-3">
+                            <h6><strong>选项：</strong></h6>
+                            <div class="row">
+                                {% for option in activity.options|from_json %}
+                                    <div class="col-md-6 mb-2">
+                                        <span class="badge bg-light text-dark me-2">{{ loop.index0 }}</span>
+                                        {{ option }}
+                                        {% if loop.index0 == activity.correct_answer|int %}
+                                            <i class="fas fa-check text-success ms-2"></i>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- 统计信息 -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="card-title text-primary">{{ responses|length }}</h5>
+                            <p class="card-text">总参与人数</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="card-title text-success">{{ responses|selectattr('is_correct', 'equalto', True)|list|length }}</h5>
+                            <p class="card-text">答对人数</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="card-title text-warning">{{ responses|sum(attribute='stars_earned') }}</h5>
+                            <p class="card-text">总奖励星星</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="card-title text-info">
+                                {% if responses|length > 0 %}
+                                    {{ "%.1f"|format((responses|selectattr('is_correct', 'equalto', True)|list|length / responses|length * 100) if responses|length > 0 else 0) }}%
+                                {% else %}
+                                    0%
+                                {% endif %}
+                            </h5>
+                            <p class="card-text">正确率</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 学生回答列表 -->
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-users"></i>
+                        学生回答详情
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if responses %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>排名</th>
+                                        <th>学号</th>
+                                        <th>姓名</th>
+                                        <th>班级</th>
+                                        <th>{% if activity.question_type == 'choice' %}回答{% else %}抢答状态{% endif %}</th>
+                                        <th>结果</th>
+                                        <th>奖励</th>
+                                        <th>抢答时间</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for response in responses %}
+                                        <tr class="{% if response.is_correct %}table-success{% endif %}">
+                                            <td>
+                                                <span class="badge bg-primary">{{ loop.index }}</span>
+                                            </td>
+                                            <td>{{ response.student_id }}</td>
+                                            <td>{{ response.student_name }}</td>
+                                            <td>{{ response.class_name }}</td>
+                                            <td>
+                                                {% if activity.question_type == 'choice' %}
+                                                    {% if response.answer %}
+                                                        {% set options_list = activity.options|from_json %}
+                                                        {% set user_answers = response.answer.split(',') %}
+                                                        <span class="badge bg-light text-dark">
+                                                            {% for answer in user_answers %}
+                                                                {{ answer }}{% if not loop.last %}, {% endif %}
+                                                            {% endfor %}
+                                                        </span>
+                                                        <br>
+                                                        <small class="text-muted">
+                                                            {% for answer in user_answers %}
+                                                                {{ answer }}. {{ options_list[answer|int] }}{% if not loop.last %}, {% endif %}
+                                                            {% endfor %}
+                                                        </small>
+                                                    {% else %}
+                                                        <span class="text-muted">未回答</span>
+                                                    {% endif %}
+                                                {% else %}
+                                                    <div class="rush-answer-info">
+                                                        <span class="badge bg-info text-white">
+                                                            <i class="fas fa-bolt"></i> 抢答成功
+                                                        </span>
+                                                        <br>
+                                                        <small class="text-muted">
+                                                            <i class="fas fa-clock"></i> {{ response.response_time }}
+                                                        </small>
+                                                    </div>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if activity.question_type == 'choice' %}
+                                                    {% if response.is_correct %}
+                                                        <span class="badge bg-success">
+                                                            <i class="fas fa-check"></i> 正确
+                                                        </span>
+                                                    {% else %}
+                                                        <span class="badge bg-danger">
+                                                            <i class="fas fa-times"></i> 错误
+                                                        </span>
+                                                    {% endif %}
+                                                {% else %}
+                                                    <!-- 开放式抢答题：老师可以给评价和星星 -->
+                                                    <div class="evaluation-section">
+                                                        <div class="mb-2">
+                                                            <span class="badge bg-info">
+                                                                <i class="fas fa-bolt"></i> 已抢答
+                                                            </span>
+                                                        </div>
+                                                        <div class="star-rating">
+                                                            <small class="text-muted">评价：</small>
+                                                            <div class="btn-group btn-group-sm" role="group">
+                                                                {% for i in range(1, 6) %}
+                                                                    <button type="button" class="btn btn-outline-warning star-btn {% if response.stars_earned >= i %}active{% endif %}" 
+                                                                            data-response-id="{{ response.id }}" data-stars="{{ i }}">
+                                                                        <i class="fas fa-star"></i> {{ i }}
+                                                                    </button>
+                                                                {% endfor %}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if response.stars_earned > 0 %}
+                                                    <span class="text-warning">
+                                                        <i class="fas fa-star"></i> {{ response.stars_earned }}
+                                                    </span>
+                                                {% else %}
+                                                    <span class="text-muted">0</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <small class="text-muted">{{ response.response_time }}</small>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">暂无学生参与</h5>
+                            <p class="text-muted">还没有学生回答这个问题</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- 排行榜 -->
+            {% if responses %}
+                <div class="card mt-4">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0">
+                            <i class="fas fa-trophy"></i>
+                            排行榜
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% for response in responses[:10] %}
+                                <div class="col-md-6 col-lg-4 mb-3">
+                                    <div class="card {% if loop.index <= 3 %}border-warning{% endif %}">
+                                        <div class="card-body text-center">
+                                            <div class="d-flex justify-content-center align-items-center mb-2">
+                                                {% if loop.index == 1 %}
+                                                    <i class="fas fa-crown text-warning fa-2x me-2"></i>
+                                                {% elif loop.index == 2 %}
+                                                    <i class="fas fa-medal text-secondary fa-2x me-2"></i>
+                                                {% elif loop.index == 3 %}
+                                                    <i class="fas fa-award text-warning fa-2x me-2"></i>
+                                                {% else %}
+                                                    <span class="badge bg-primary fs-4 me-2">{{ loop.index }}</span>
+                                                {% endif %}
+                                                <div>
+                                                    <h6 class="mb-0">{{ response.student_name }}</h6>
+                                                    <small class="text-muted">{{ response.student_id }}</small>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex justify-content-between">
+                                                <span class="text-success">
+                                                    <i class="fas fa-check-circle"></i>
+                                                    {% if response.is_correct %}正确{% else %}错误{% endif %}
+                                                </span>
+                                                <span class="text-warning">
+                                                    <i class="fas fa-star"></i> {{ response.stars_earned }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.answer-text {
+    word-break: break-word;
+}
+
+.table-success {
+    background-color: rgba(25, 135, 84, 0.1) !important;
+}
+
+.card.border-warning {
+    border-width: 2px !important;
+}
+
+.star-rating .btn-group {
+    margin-top: 5px;
+}
+
+.star-btn.active {
+    background-color: #ffc107;
+    border-color: #ffc107;
+    color: #000;
+}
+</style>
+
+<script>
+// 星星评价功能
+document.addEventListener('DOMContentLoaded', function() {
+    const starButtons = document.querySelectorAll('.star-btn');
+    
+    starButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const responseId = this.getAttribute('data-response-id');
+            const stars = this.getAttribute('data-stars');
+            
+            // 发送AJAX请求给星星
+            fetch(`/qa/response/${responseId}/rate`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    stars: parseInt(stars)
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // 更新按钮状态
+                    const responseButtons = document.querySelectorAll(`[data-response-id="${responseId}"]`);
+                    responseButtons.forEach(btn => {
+                        btn.classList.remove('active');
+                        if (parseInt(btn.getAttribute('data-stars')) <= stars) {
+                            btn.classList.add('active');
+                        }
+                    });
+                    
+                    // 显示成功消息
+                    showMessage('评价成功！', 'success');
+                    
+                    // 刷新页面以更新奖励列
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1000);
+                } else {
+                    showMessage('评价失败：' + data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showMessage('评价失败：网络错误', 'error');
+            });
+        });
+    });
+});
+
+// 显示消息
+function showMessage(message, type) {
+    const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+    const alertHtml = `
+        <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    
+    // 在页面顶部显示消息
+    const container = document.querySelector('.container');
+    container.insertAdjacentHTML('afterbegin', alertHtml);
+    
+    // 3秒后自动消失
+    setTimeout(() => {
+        const alert = container.querySelector('.alert');
+        if (alert) {
+            alert.remove();
+        }
+    }, 3000);
+}
+</script>
+{% endblock %}

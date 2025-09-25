@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+
+{% block title %}编辑问答活动 - Peer Review System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-edit"></i> 编辑问答活动</h2>
+            <div>
+                {% if activity.status == 'draft' %}
+                    <span class="badge bg-secondary me-2">草稿</span>
+                {% elif activity.status == 'active' %}
+                    <span class="badge bg-success me-2">进行中</span>
+                {% else %}
+                    <span class="badge bg-warning me-2">已结束</span>
+                {% endif %}
+                <a href="{{ url_for('qa.index') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> 返回列表
+                </a>
+            </div>
+        </div>
+        <hr>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <form method="POST">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">问答活动信息</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="title" class="form-label">活动标题 *</label>
+                                <input type="text" class="form-control" id="title" name="title" value="{{ default_title }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="class_name" class="form-label">面向班级 *</label>
+                                <select class="form-select" id="class_name" name="class_name" required>
+                                    <option value="">请选择班级</option>
+                                    {% for class_name in classes %}
+                                    <option value="{{ class_name }}" {% if class_name == activity.class_name %}selected{% endif %}>{{ class_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="question_type" class="form-label">题目类型 *</label>
+                                <select class="form-select" id="question_type" name="question_type" required onchange="toggleQuestionType()">
+                                    <option value="choice" {% if activity.question_type == 'choice' %}selected{% endif %}>选择题</option>
+                                    <option value="open" {% if activity.question_type == 'open' %}selected{% endif %}>开放式抢答题</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="reward_stars" class="form-label">奖励星星数</label>
+                                <input type="number" class="form-control" id="reward_stars" name="reward_stars" value="{{ activity.reward_stars }}" min="1" max="10">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="time_limit" class="form-label">时间限制（秒）</label>
+                                <input type="number" class="form-control" id="time_limit" name="time_limit" value="{{ activity.time_limit }}" min="10" max="300">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="question_text" class="form-label">题目内容 *</label>
+                        <textarea class="form-control" id="question_text" name="question_text" rows="4" required placeholder="请输入具体的题目内容..."></textarea>
+                    </div>
+                    
+                    <!-- 选择题选项 -->
+                    <div id="choice_options" class="mb-3">
+                        <label class="form-label">选择题选项 *</label>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-2">
+                                    <div class="input-group">
+                                        <span class="input-group-text">A</span>
+                                        <input type="text" class="form-control" name="option_1" placeholder="选项A" required value="{{ activity.options|from_json[0] if activity.options else '' }}">
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <div class="input-group">
+                                        <span class="input-group-text">B</span>
+                                        <input type="text" class="form-control" name="option_2" placeholder="选项B" required value="{{ activity.options|from_json[1] if activity.options else '' }}">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-2">
+                                    <div class="input-group">
+                                        <span class="input-group-text">C</span>
+                                        <input type="text" class="form-control" name="option_3" placeholder="选项C" required value="{{ activity.options|from_json[2] if activity.options else '' }}">
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <div class="input-group">
+                                        <span class="input-group-text">D</span>
+                                        <input type="text" class="form-control" name="option_4" placeholder="选项D" required value="{{ activity.options|from_json[3] if activity.options else '' }}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="correct_answer" class="form-label">正确答案 *</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="correct_A" name="correct_answer" value="A" {% if 'A' in activity.correct_answer.split(',') %}checked{% endif %}>
+                                <label class="form-check-label" for="correct_A">A</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="correct_B" name="correct_answer" value="B" {% if 'B' in activity.correct_answer.split(',') %}checked{% endif %}>
+                                <label class="form-check-label" for="correct_B">B</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="correct_C" name="correct_answer" value="C" {% if 'C' in activity.correct_answer.split(',') %}checked{% endif %}>
+                                <label class="form-check-label" for="correct_C">C</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="correct_D" name="correct_answer" value="D" {% if 'D' in activity.correct_answer.split(',') %}checked{% endif %}>
+                                <label class="form-check-label" for="correct_D">D</label>
+                            </div>
+                            <small class="form-text text-muted">可以选择多个正确答案（支持多选题）</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> 保存修改
+                    </button>
+                    {% if activity.status == 'draft' %}
+                        <button type="button" class="btn btn-success ms-2" onclick="startActivity({{ activity.id }})">
+                            <i class="fas fa-play"></i> 开始
+                        </button>
+                    {% elif activity.status == 'active' %}
+                        <button type="button" class="btn btn-warning ms-2" onclick="finishActivity({{ activity.id }})">
+                            <i class="fas fa-stop"></i> 结束
+                        </button>
+                    {% endif %}
+                    <a href="{{ url_for('qa.index') }}" class="btn btn-secondary ms-2">
+                        <i class="fas fa-times"></i> 取消
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function toggleQuestionType() {
+    const questionType = document.getElementById('question_type').value;
+    const choiceOptions = document.getElementById('choice_options');
+    
+    if (questionType === 'choice') {
+        choiceOptions.style.display = 'block';
+        // 设置选项输入框为必填
+        document.querySelectorAll('#choice_options input[type="text"]').forEach(input => {
+            input.required = true;
+        });
+    } else {
+        choiceOptions.style.display = 'none';
+        // 取消必填
+        document.querySelectorAll('#choice_options input[type="text"]').forEach(input => {
+            input.required = false;
+        });
+    }
+}
+
+// 表单提交验证
+function validateForm() {
+    const questionType = document.getElementById('question_type').value;
+    
+    if (questionType === 'choice') {
+        const checkboxes = document.querySelectorAll('input[name="correct_answer"]:checked');
+        if (checkboxes.length === 0) {
+            alert('请至少选择一个正确答案');
+            return false;
+        }
+    }
+    
+    return true;
+}
+
+// 页面加载时初始化
+document.addEventListener('DOMContentLoaded', function() {
+    toggleQuestionType();
+    
+    // 添加表单提交验证
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        if (!validateForm()) {
+            e.preventDefault();
+        }
+    });
+});
+
+function startActivity(activityId) {
+    if (confirm('确定要开始这个问答活动吗？')) {
+        fetch(`/qa/${activityId}/start`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('问答活动已开始');
+                location.reload();
+            } else {
+                alert('开始失败：' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('开始问答活动失败:', error);
+            alert('开始问答活动失败：' + error);
+        });
+    }
+}
+
+function finishActivity(activityId) {
+    if (confirm('确定要结束这个问答活动吗？')) {
+        fetch(`/qa/${activityId}/finish`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('问答活动已结束');
+                location.reload();
+            } else {
+                alert('结束失败：' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('结束问答活动失败:', error);
+            alert('结束问答活动失败：' + error);
+        });
+    }
+}
+</script>
+{% endblock %}

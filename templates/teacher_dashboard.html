@@ -1,0 +1,1630 @@
+{% extends "base.html" %}
+
+{% block title %}版图卷管理面板 - 大运牛肉卷{% endblock %}
+
+{% block styles %}
+<style>
+.btn-group-custom {
+    margin-bottom: 10px;
+}
+
+/* 折叠按钮样式 */
+.btn-link {
+    color: #333 !important;
+    font-weight: 500;
+    text-decoration: none !important;
+    padding: 0.75rem 1rem;
+    width: 100%;
+    text-align: left;
+    border: none;
+    background: none;
+}
+
+.btn-link:hover {
+    color: #007bff !important;
+    background-color: rgba(0, 123, 255, 0.1);
+}
+
+.btn-link:focus {
+    box-shadow: none;
+}
+
+.btn-link .fas {
+    transition: transform 0.3s ease;
+}
+
+.btn-link[aria-expanded="false"] .fas.fa-chevron-down {
+    transform: rotate(-90deg);
+}
+
+/* 折叠内容动画 */
+.collapse {
+    transition: height 0.3s ease;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-chalkboard-teacher"></i> 老师管理面板</h2>
+        <hr>
+    </div>
+</div>
+
+<!-- 班级管理 -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <button class="btn btn-link text-decoration-none" type="button" data-bs-toggle="collapse" data-bs-target="#classManagement" aria-expanded="true" aria-controls="classManagement">
+                        <i class="fas fa-school"></i> 班级管理
+                        <i class="fas fa-chevron-down ms-2"></i>
+                    </button>
+                </h5>
+            </div>
+            <div id="classManagement" class="collapse show" data-bs-parent="#accordion">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <label for="classSelect" class="form-label">选择班级</label>
+                        <select class="form-select" id="classSelect" onchange="changeClass()">
+                            {% for class in classes %}
+                            <option value="{{ class.class_name }}" 
+                                    {% if class.class_name == current_class %}selected{% endif %}>
+                                {{ class.class_name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label">操作</label>
+                        <div>
+                            <button class="btn btn-success btn-group-custom" onclick="importStudents()">
+                                <i class="fas fa-file-excel"></i> 导入学生
+                            </button>
+                            <button class="btn btn-danger btn-group-custom ms-2" onclick="deleteClass()">
+                                <i class="fas fa-trash"></i> 删除班级
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 分组管理 -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <button class="btn btn-link text-decoration-none" type="button" data-bs-toggle="collapse" data-bs-target="#groupManagement" aria-expanded="true" aria-controls="groupManagement">
+                        <i class="fas fa-layer-group"></i> 分组管理（在班级内）
+                        <i class="fas fa-chevron-down ms-2"></i>
+                    </button>
+                </h5>
+            </div>
+            <div id="groupManagement" class="collapse show" data-bs-parent="#accordion">
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <label for="groupCount" class="form-label">小组数量</label>
+                        <input type="number" class="form-control" id="groupCount" min="1" max="20" value="4">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="groupLeaders" class="form-label">选择组长</label>
+                        <select class="form-select" id="groupLeaders" multiple size="4">
+                            <!-- 动态加载学生列表 -->
+                        </select>
+                        <small class="form-text text-muted">按住Ctrl键多选组长</small>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label">分组操作</label>
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-primary" onclick="createGroups()">
+                                <i class="fas fa-plus"></i> 创建小组
+                            </button>
+                            <div class="btn-group" role="group">
+                                <button class="btn btn-success" onclick="startGrouping()">
+                                    <i class="fas fa-play"></i> 开始分组
+                                </button>
+                                <button class="btn btn-danger" onclick="resetGrouping()">
+                                    <i class="fas fa-redo"></i> 重新分组
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 分组信息 -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <button class="btn btn-link text-decoration-none" type="button" data-bs-toggle="collapse" data-bs-target="#groupInfo" aria-expanded="true" aria-controls="groupInfo">
+                        <i class="fas fa-info-circle"></i> 分组信息
+                        <i class="fas fa-chevron-down ms-2"></i>
+                    </button>
+                </h5>
+            </div>
+            <div id="groupInfo" class="collapse show" data-bs-parent="#accordion">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>当前分组状态</h6>
+                        <div id="groupingStatus">
+                            <div class="alert alert-info">
+                                <i class="fas fa-clock"></i> 
+                                <span id="groupingStatusText">尚未开始分组</span>
+                            </div>
+                        </div>
+                        
+                        <h6>需要准备进行选人的小组和同学</h6>
+                        <div id="currentSelection">
+                            <div class="alert alert-warning">
+                                <i class="fas fa-user-clock"></i> 
+                                <span id="currentSelectorText">暂无</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6>倒计时</h6>
+                        <div class="text-center">
+                            <div class="display-4 text-danger" id="countdownTimer">--:--</div>
+                            <small class="text-muted">时间到了将随机分配</small>
+                        </div>
+                        
+                        <div class="teacher-select-section">
+                            <h6 class="mt-3">老师替选</h6>
+                            <div class="input-group">
+                                <select class="form-select" id="teacherSelectionHelper">
+                                    <option value="">选择要加入的学生...</option>
+                                </select>
+                                <button class="btn btn-primary" onclick="teacherSelectStudent()">
+                                    <i class="fas fa-hand-pointer"></i> 替选
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 按小组显示同学姓名接龙 -->
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <h6>小组接龙情况</h6>
+                        <div id="groupChainDisplay">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i> 暂无分组信息
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 学生信息 -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <button class="btn btn-link text-decoration-none" type="button" data-bs-toggle="collapse" data-bs-target="#studentInfo" aria-expanded="false" aria-controls="studentInfo">
+                        <i class="fas fa-users"></i> 学生信息
+                        <i class="fas fa-chevron-down ms-2"></i>
+                    </button>
+                </h5>
+            </div>
+            <div id="studentInfo" class="collapse" data-bs-parent="#accordion">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>学号</th>
+                                <th>姓名</th>
+                                <th>班级</th>
+                                <th>电话</th>
+                                <th>小组</th>
+                                <th>得分排名</th>
+                                <th>星星数</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                            <tr>
+                                <td><strong>{{ student.username }}</strong></td>
+                                <td>
+                                    {% if student.role == 'robot' %}
+                                        🤖 {{ student.name }}
+                                    {% else %}
+                                        {{ student.name }}
+                                    {% endif %}
+                                </td>
+                                <td>{{ student.class_name }}</td>
+                                <td>{{ student.phone }}</td>
+                                <td>
+                                    {% if student.is_grouped %}
+                                        <span class="badge bg-primary">{{ student.group_name }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">未分组</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if student.role == 'robot' %}
+                                        <span class="badge bg-secondary">机器人</span>
+                                        <small class="text-muted d-block">--</small>
+                                    {% else %}
+                                        <span class="badge bg-info">第{{ student.rank }}名</span>
+                                        <small class="text-muted d-block">{{ "%.1f"|format(student.total_score) }}分</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if student.role == 'robot' %}
+                                        <span class="text-muted">--</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">
+                                            <i class="fas fa-star"></i> {{ student.ticket_stars }}
+                                        </span>
+                                        <small class="text-muted d-block">
+                                            <i class="fas fa-ticket-alt"></i> 工单 + <i class="fas fa-question-circle"></i> 问答
+                                        </small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-info" onclick="viewStudentDetails('{{ student.id }}')">
+                                        <i class="fas fa-eye"></i> 详情
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 评价任务完成状况 -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <button class="btn btn-link text-decoration-none" type="button" data-bs-toggle="collapse" data-bs-target="#evaluationStatus" aria-expanded="true" aria-controls="evaluationStatus">
+                        <i class="fas fa-star"></i> 评价任务完成状况
+                        <i class="fas fa-chevron-down ms-2"></i>
+                    </button>
+                </h5>
+            </div>
+            <div id="evaluationStatus" class="collapse show" data-bs-parent="#accordion">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>任务名称</th>
+                                <th>类型</th>
+                                <th>权重</th>
+                                <th>完成情况</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for task in evaluation_tasks %}
+                            <tr>
+                                <td>{{ task.task_name }}</td>
+                                <td>
+                                    {% if task.task_type == 'group_evaluation' %}
+                                        <span class="badge bg-primary">小组评价</span>
+                                    {% elif task.task_type == 'peer_evaluation' %}
+                                        <span class="badge bg-info">组内互评</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">未知类型</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ task.weight_percentage }}%</td>
+                                <td>
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar" role="progressbar" 
+                                             style="width: {{ (task.completed_count / task.total_students * 100) if task.total_students > 0 else 0 }}%">
+                                            {{ task.completed_count }}/{{ task.total_students }}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if task.status == 'active' %}
+                                        {% if task.deadline %}
+                                            <span class="badge bg-warning" id="time-remaining-{{ task.id }}">
+                                                <i class="fas fa-clock"></i> <span id="countdown-{{ task.id }}">计算中...</span>
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-success">进行中</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="badge bg-secondary">已结束</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <button class="btn btn-sm btn-outline-primary" onclick="viewTaskDetails('{{ task.id }}')">
+                                            <i class="fas fa-eye"></i> 详情
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger" onclick="deleteEvaluationTask('{{ task.id }}', '{{ task.task_name }}')">
+                                            <i class="fas fa-trash"></i> 删除
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 评价管理 -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <button class="btn btn-link text-decoration-none" type="button" data-bs-toggle="collapse" data-bs-target="#evaluationManagement" aria-expanded="true" aria-controls="evaluationManagement">
+                        <i class="fas fa-star"></i> 评价管理
+                        <i class="fas fa-chevron-down ms-2"></i>
+                    </button>
+                </h5>
+            </div>
+            <div id="evaluationManagement" class="collapse show" data-bs-parent="#accordion">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <button class="btn btn-primary btn-group-custom" onclick="createEvaluation()">
+                            <i class="fas fa-plus"></i> 创建评价任务
+                        </button>
+                        <button class="btn btn-info btn-group-custom" onclick="viewEvaluations()">
+                            <i class="fas fa-list"></i> 查看评价任务
+                        </button>
+                    </div>
+                    <div class="col-md-6">
+                        <button class="btn btn-success btn-group-custom" onclick="exportResults()">
+                            <i class="fas fa-download"></i> 导出成绩
+                        </button>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 导入学生模态框 -->
+<div class="modal fade" id="importModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">导入学生</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="importForm" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="excelFile" class="form-label">选择Excel文件</label>
+                        <input type="file" class="form-control" id="excelFile" accept=".xlsx,.xls" required>
+                        <div class="form-text">请确保Excel文件包含：学号、姓名、班级、手机号码列</div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" onclick="uploadStudents()">导入</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 创建评价任务模态框 -->
+<div class="modal fade" id="createEvaluationModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">创建评价任务</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="createEvaluationForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="taskName" class="form-label">任务名称</label>
+                                <input type="text" class="form-control" id="taskName" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="taskType" class="form-label">评价类型</label>
+                                <select class="form-select" id="taskType" required>
+                                    <option value="">请选择评价类型</option>
+                                    <option value="group_evaluation">小组评价</option>
+                                    <option value="peer_evaluation">组内互评</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="weightPercentage" class="form-label">权重百分比</label>
+                                <input type="number" class="form-control" id="weightPercentage" 
+                                       min="1" max="100" value="100" required>
+                                <div class="form-text">设置该任务在总成绩中的权重（1-100%）</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="deadline" class="form-label">截止时间</label>
+                                <input type="number" class="form-control" id="deadline" 
+                                       min="1" max="1440" value="30" required>
+                                <div class="form-text">设置评价任务持续时间（分钟），默认30分钟</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="alert alert-info">
+                            <h6><i class="fas fa-info-circle"></i> 评价类型说明：</h6>
+                            <ul class="mb-0">
+                                <li><strong>小组评价：</strong>所有同学参与，对所有小组投票A/B/C/D（A权重5，B权重4，C权重3，D权重2），机器人不参与</li>
+                                <li><strong>组内互评：</strong>本组同学参与，对本组内所有同学按贡献值10/9/8/7不重复排序，机器人不参与</li>
+                            </ul>
+                            <div class="mt-2">
+                                <small class="text-muted">
+                                    <i class="fas fa-clock"></i> 任务开始后开始倒计时，所有同学评价完自动结束，老师可强制结束
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" onclick="submitEvaluationTask()">创建任务</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 评价任务详情模态框 -->
+<div class="modal fade" id="taskDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="taskDetailsModalTitle">评价任务详情</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="taskDetailsModalBody">
+                <!-- 动态内容 -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 学生详情模态框 -->
+<div class="modal fade" id="studentDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="studentDetailsModalTitle">学生详情</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="studentDetailsModalBody">
+                <!-- 动态内容 -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function changeClass() {
+    const classSelect = document.getElementById('classSelect');
+    const selectedClass = classSelect.value;
+    window.location.href = `{{ url_for('teacher.dashboard') }}?class=${selectedClass}`;
+}
+
+function importStudents() {
+    const modal = new bootstrap.Modal(document.getElementById('importModal'));
+    modal.show();
+}
+
+function deleteClass() {
+    const class_name = document.getElementById('classSelect').value;
+    
+    if (!class_name) {
+        alert('请先选择要删除的班级');
+        return;
+    }
+    
+    // 确认删除
+    if (!confirm(`确定要删除班级 "${class_name}" 吗？\n\n这将删除：\n- 所有学生数据\n- 所有小组信息\n- 所有评价任务和结果\n- 所有分组记录\n\n此操作不可撤销！`)) {
+        return;
+    }
+    
+    // 二次确认
+    if (!confirm(`最后确认：真的要删除班级 "${class_name}" 的所有数据吗？`)) {
+        return;
+    }
+    
+    const data = {
+        class_name: class_name
+    };
+    
+    fetch('/teacher/delete_class', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('班级删除成功！');
+            location.reload();
+        } else {
+            alert('删除失败：' + data.message);
+        }
+    })
+    .catch(error => {
+        alert('删除失败：' + error);
+    });
+}
+
+function uploadStudents() {
+    const fileInput = document.getElementById('excelFile');
+    const file = fileInput.files[0];
+    
+    if (!file) {
+        alert('请选择文件');
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('class', document.getElementById('classSelect').value);
+    
+    // formData 是一个包含要上传的Excel文件和班级名称的 FormData 对象，用于以表单形式发送数据到后端
+    fetch('/teacher/import_students', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('导入成功！');
+            location.reload();
+        } else {
+            alert('导入失败：' + data.message);
+        }
+    })
+    .catch(error => {
+        alert('导入失败：' + error);
+    });
+}
+
+function createGroups() {
+    const groupCount = document.getElementById('groupCount').value;
+    const leaders = Array.from(document.getElementById('groupLeaders').selectedOptions).map(option => option.value);
+    const class_name = document.getElementById('classSelect').value;
+    
+    if (!groupCount || groupCount < 1) {
+        alert('请输入有效的小组数量');
+        return;
+    }
+    
+    if (leaders.length === 0) {
+        alert('请选择至少一个组长');
+        return;
+    }
+    
+    // 确保小组数=小组长数
+    if (leaders.length !== parseInt(groupCount)) {
+        alert(`组长数量必须等于小组数量！\n当前小组数量：${groupCount}\n当前组长数量：${leaders.length}\n请重新选择组长`);
+        return;
+    }
+    
+    const data = {
+        class_name: class_name,
+        group_count: parseInt(groupCount),
+        leaders: leaders
+    };
+    
+    fetch('/teacher/create_groups', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('小组创建成功！');
+            location.reload();
+        } else {
+            alert('创建失败：' + data.message);
+        }
+    })
+    .catch(error => {
+        alert('创建失败：' + error);
+    });
+}
+
+function startGrouping() {
+    const class_name = document.getElementById('classSelect').value;
+    
+    if (!class_name) {
+        alert('请先选择班级');
+        return;
+    }
+    
+    const data = {
+        class_name: class_name
+    };
+    
+    fetch('/teacher/start_grouping', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('分组已开始！');
+            location.reload();
+        } else {
+            alert('开始分组失败：' + data.message);
+        }
+    })
+    .catch(error => {
+        alert('开始分组失败：' + error);
+    });
+}
+
+function resetGrouping() {
+    if (confirm('确定要重新分组吗？这将清除所有现有的分组数据！')) {
+        const class_name = document.getElementById('classSelect').value;
+        
+        if (!class_name) {
+            alert('请先选择班级');
+            return;
+        }
+        
+        // 清除现有分组
+        fetch('/teacher/reset_groups', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({class_name: class_name})
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('分组已重置！');
+                location.reload();
+            } else {
+                alert('重置失败：' + data.message);
+            }
+        })
+        .catch(error => {
+            alert('重置失败：' + error);
+        });
+    }
+}
+
+function viewStudentDetails(studentId) {
+    fetch(`/teacher/get_student_details/${studentId}`)
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showStudentDetails(data);
+        } else {
+            alert('获取学生详情失败：' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('获取学生详情错误:', error);
+        alert('获取学生详情失败：' + error);
+    });
+}
+
+function showStudentDetails(data) {
+    const student = data.student;
+    const evaluationDetails = data.evaluation_details;
+    const evaluationGiven = data.evaluation_given;
+    const evaluationGivenDetails = data.evaluation_given_details;
+    
+    // 设置模态框标题
+    document.getElementById('studentDetailsModalTitle').textContent = `${student.name} (${student.username}) 的详情`;
+    
+    // 构建模态框内容
+    let html = `
+        <div class="row">
+            <!-- 学生基本信息 -->
+            <div class="col-md-6">
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h6><i class="fas fa-user"></i> 基本信息</h6>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-sm">
+                            <tr><td><strong>学号：</strong></td><td>${student.username}</td></tr>
+                            <tr><td><strong>姓名：</strong></td><td>${student.name}</td></tr>
+                            <tr><td><strong>班级：</strong></td><td>${student.class_name}</td></tr>
+                            <tr><td><strong>电话：</strong></td><td>${student.phone || '未填写'}</td></tr>
+                            <tr><td><strong>小组：</strong></td><td>${student.group_name || '未分组'}</td></tr>
+                            <tr><td><strong>总分：</strong></td><td><span class="badge bg-primary">${student.total_score.toFixed(2)}分</span></td></tr>
+                            <tr><td><strong>工单星星：</strong></td><td><span class="badge bg-warning">${student.ticket_stars}⭐</span></td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 评价统计 -->
+            <div class="col-md-6">
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h6><i class="fas fa-chart-bar"></i> 评价统计</h6>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-sm">
+                            <tr><td><strong>收到评价：</strong></td><td>${evaluationDetails.length}次</td></tr>
+                            <tr><td><strong>给出评价：</strong></td><td>${evaluationGivenDetails.length}次</td></tr>
+                            <tr><td><strong>参与任务：</strong></td><td>${evaluationGiven.length}个</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <!-- 收到的评价详情 -->
+            <div class="col-md-6">
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h6><i class="fas fa-star"></i> 收到的评价详情</h6>
+                    </div>
+                    <div class="card-body">
+                        ${evaluationDetails.length > 0 ? `
+                            <div class="table-responsive">
+                                <table class="table table-sm table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>任务名称</th>
+                                            <th>类型</th>
+                                            <th>得分</th>
+                                            <th>映射分</th>
+                                            <th>权重</th>
+                                            <th>时间</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${evaluationDetails.map(detail => `
+                                            <tr>
+                                                <td>${detail.task_name}</td>
+                                                <td><span class="badge ${detail.task_type === 'group_evaluation' ? 'bg-info' : 'bg-success'}">${detail.task_type === 'group_evaluation' ? '小组评价' : '组内互评'}</span></td>
+                                                <td>${detail.score}</td>
+                                                <td>${detail.mapped_score}</td>
+                                                <td>${detail.weight_percentage}%</td>
+                                                <td>${new Date(detail.evaluated_at).toLocaleString()}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        ` : '<p class="text-muted">暂无评价记录</p>'}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 给出的评价详情 -->
+            <div class="col-md-6">
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h6><i class="fas fa-comments"></i> 给出的评价详情</h6>
+                    </div>
+                    <div class="card-body">
+                        ${evaluationGivenDetails.length > 0 ? `
+                            <div class="table-responsive">
+                                <table class="table table-sm table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>任务名称</th>
+                                            <th>被评价学生</th>
+                                            <th>小组</th>
+                                            <th>得分</th>
+                                            <th>时间</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${evaluationGivenDetails.map(detail => `
+                                            <tr>
+                                                <td>${detail.task_name}</td>
+                                                <td>${detail.evaluated_student_name} (${detail.evaluated_student_username})</td>
+                                                <td>${detail.evaluated_student_group || '未分组'}</td>
+                                                <td>${detail.score}</td>
+                                                <td>${new Date(detail.evaluation_time).toLocaleString()}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        ` : '<p class="text-muted">暂无评价记录</p>'}
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('studentDetailsModalBody').innerHTML = html;
+    
+    // 显示模态框
+    const modal = new bootstrap.Modal(document.getElementById('studentDetailsModal'));
+    modal.show();
+}
+
+// 页面加载时获取学生列表
+document.addEventListener('DOMContentLoaded', function() {
+    loadStudentsForGroupLeaders();
+    loadStudentsForTeacherHelper();
+    startGroupingInfoUpdate();
+});
+
+function loadStudentsForGroupLeaders() {
+    const class_name = document.getElementById('classSelect').value;
+    
+    if (!class_name) return;
+    
+    fetch(`/teacher/get_class_students?class=${class_name}`)
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const select = document.getElementById('groupLeaders');
+            select.innerHTML = '';
+            
+            data.students.forEach(student => {
+                const option = document.createElement('option');
+                option.value = student.id;
+                option.textContent = `${student.name} (${student.username})`;
+                select.appendChild(option);
+            });
+        }
+    })
+    .catch(error => {
+        console.error('加载学生列表失败:', error);
+    });
+}
+
+function loadStudentsForTeacherHelper() {
+    const class_name = document.getElementById('classSelect').value;
+    
+    if (!class_name) return;
+    
+    fetch(`/teacher/get_ungrouped_students?class=${class_name}`)
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const select = document.getElementById('teacherSelectionHelper');
+            select.innerHTML = '<option value="">选择要加入的学生...</option>';
+            
+            if (data.students.length === 0) {
+                select.innerHTML = '<option value="">所有学生已分组</option>';
+            } else {
+                data.students.forEach(student => {
+                    const option = document.createElement('option');
+                    option.value = student.id;
+                    if (student.role === 'robot') {
+                        option.textContent = `🤖 ${student.name} (${student.username})`;
+                        option.style.color = '#6c757d';
+                    } else {
+                        option.textContent = `${student.name} (${student.username})`;
+                    }
+                    select.appendChild(option);
+                });
+            }
+        }
+    })
+    .catch(error => {
+        console.error('加载未分组学生列表失败:', error);
+    });
+}
+
+function startGroupingInfoUpdate() {
+    // 每5秒更新一次分组信息
+    setInterval(updateGroupingInfo, 5000);
+    updateGroupingInfo(); // 立即执行一次
+}
+
+function updateGroupingInfo() {
+    const class_name = document.getElementById('classSelect').value;
+    
+    if (!class_name) return;
+    
+    fetch(`/teacher/get_grouping_info?class=${class_name}`)
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            updateGroupingStatus(data);
+            updateCountdownTimer(data);
+            updateCurrentSelector(data);
+            updateGroupChainDisplay(class_name);
+            loadStudentsForTeacherHelper(); // 更新老师替选下拉框
+        }
+    })
+    .catch(error => {
+        console.error('更新分组信息失败:', error);
+    });
+}
+
+function updateGroupingStatus(data) {
+    const statusText = document.getElementById('groupingStatusText');
+    const statusDiv = document.getElementById('groupingStatus');
+    const teacherSelectSection = document.querySelector('.teacher-select-section');
+    
+    // 添加空值检查
+    if (!statusText) {
+        console.error('找不到 groupingStatusText 元素');
+        return;
+    }
+    
+    if (!statusDiv) {
+        console.error('找不到 groupingStatus 元素');
+        return;
+    }
+    
+    if (data.status === 'active') {
+        statusText.textContent = '分组正在进行中';
+        statusDiv.innerHTML = '<div class="alert alert-success"><i class="fas fa-play"></i> 分组正在进行中</div>';
+        // 显示老师替选功能
+        if (teacherSelectSection) {
+            teacherSelectSection.style.display = 'block';
+        }
+    } else if (data.status === 'paused') {
+        statusText.textContent = '分组已暂停';
+        statusDiv.innerHTML = '<div class="alert alert-warning"><i class="fas fa-pause"></i> 分组已暂停</div>';
+        // 显示老师替选功能
+        if (teacherSelectSection) {
+            teacherSelectSection.style.display = 'block';
+        }
+    } else if (data.status === 'completed') {
+        statusText.textContent = '分组已完成';
+        statusDiv.innerHTML = '<div class="alert alert-info"><i class="fas fa-check"></i> 分组已完成</div>';
+        // 隐藏老师替选功能
+        if (teacherSelectSection) {
+            teacherSelectSection.style.display = 'none';
+        }
+    } else {
+        statusText.textContent = '尚未开始分组';
+        statusDiv.innerHTML = '<div class="alert alert-secondary"><i class="fas fa-clock"></i> 尚未开始分组</div>';
+        // 隐藏老师替选功能
+        if (teacherSelectSection) {
+            teacherSelectSection.style.display = 'none';
+        }
+    }
+}
+
+function updateCountdownTimer(data) {
+    const timerElement = document.getElementById('countdownTimer');
+    
+    // 添加空值检查
+    if (!timerElement) {
+        console.error('找不到 countdownTimer 元素');
+        return;
+    }
+    
+    const countdownHint = timerElement.nextElementSibling;
+    
+    if (data.deadline && data.status === 'active') {
+        const deadline = new Date(data.deadline);
+        const now = new Date();
+        const timeLeft = deadline - now;
+        
+        if (timeLeft > 0) {
+            const minutes = Math.floor(timeLeft / 60000);
+            const seconds = Math.floor((timeLeft % 60000) / 1000);
+            timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            if (countdownHint) {
+                countdownHint.textContent = '时间到了将随机分配';
+            }
+        } else {
+            timerElement.textContent = '00:00';
+            if (countdownHint) {
+                countdownHint.textContent = '时间到了将随机分配';
+            }
+        }
+    } else {
+        timerElement.textContent = '--:--';
+        if (countdownHint) {
+            if (data.status === 'completed') {
+                countdownHint.textContent = '分组已完成';
+            } else {
+                countdownHint.textContent = '时间到了将随机分配';
+            }
+        }
+    }
+}
+
+function updateCurrentSelector(data) {
+    const selectorText = document.getElementById('currentSelectorText');
+    
+    // 添加空值检查
+    if (!selectorText) {
+        console.error('找不到 currentSelectorText 元素');
+        return;
+    }
+    
+    if (data.current_selector_name && data.current_group_name) {
+        if (data.status === 'completed') {
+            selectorText.textContent = `${data.current_selector_name}`;
+        } else {
+            selectorText.textContent = `${data.current_group_name}组 - ${data.current_selector_name}`;
+        }
+    } else if (data.status === 'inactive') {
+        selectorText.textContent = '尚未开始分组';
+    } else {
+        selectorText.textContent = '正在确定选择者...';
+    }
+}
+
+function updateGroupChainDisplay(class_name) {
+    fetch(`/teacher/get_group_chain?class=${class_name}`)
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const displayDiv = document.getElementById('groupChainDisplay');
+            
+            if (data.groups && data.groups.length > 0) {
+                let html = '<div class="group-chain-container">';
+                
+                // 按A,B,C,D顺序排列小组
+                const sortedGroups = data.groups.sort((a, b) => a.group_name.localeCompare(b.group_name));
+                
+                sortedGroups.forEach(group => {
+                    html += `
+                        <div class="group-chain-row mb-3">
+                            <div class="group-header">
+                                <span class="group-name">${group.group_name}组</span>
+                                <span class="group-count">(${group.member_count}人)</span>
+                            </div>
+                            <div class="group-members">
+                    `;
+                    
+                    if (group.members && group.members.length > 0) {
+                        group.members.forEach((member, index) => {
+                            const isLeader = member.is_leader ? ' (组长)' : '';
+                            const isCurrent = member.is_current_selector ? ' <span class="badge bg-warning">当前选择</span>' : '';
+                            html += `
+                                <span class="member-item ${member.is_current_selector ? 'current-selector' : ''}">
+                                    ${member.name}${isLeader}${isCurrent}
+                                </span>
+                            `;
+                        });
+                    } else {
+                        html += '<span class="text-muted">暂无成员</span>';
+                    }
+                    
+                    html += `
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += '</div>';
+                displayDiv.innerHTML = html;
+            } else {
+                displayDiv.innerHTML = '<div class="alert alert-info"><i class="fas fa-info-circle"></i> 暂无分组信息</div>';
+            }
+        }
+    })
+    .catch(error => {
+        console.error('更新小组接龙显示失败:', error);
+    });
+}
+
+function teacherSelectStudent() {
+    const selectedStudentId = document.getElementById('teacherSelectionHelper').value;
+    
+    if (!selectedStudentId) {
+        alert('请选择要加入的学生');
+        return;
+    }
+    
+    const class_name = document.getElementById('classSelect').value;
+    
+    const data = {
+        class_name: class_name,
+        student_id: selectedStudentId
+    };
+    
+    fetch('/teacher/teacher_select_student', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('替选成功！');
+            updateGroupingInfo(); // 更新分组信息
+            location.reload(); // 刷新页面
+        } else {
+            alert('替选失败：' + data.message);
+        }
+    })
+    .catch(error => {
+        alert('替选失败：' + error);
+    });
+}
+
+function createEvaluation() {
+    const modal = new bootstrap.Modal(document.getElementById('createEvaluationModal'));
+    modal.show();
+}
+
+function submitEvaluationTask() {
+    const taskName = document.getElementById('taskName').value;
+    const taskType = document.getElementById('taskType').value;
+    const weightPercentage = document.getElementById('weightPercentage').value;
+    const deadlineMinutes = document.getElementById('deadline').value;
+    const class_name = document.getElementById('classSelect').value;
+    
+    if (!taskName || !taskType || !weightPercentage || !deadlineMinutes) {
+        alert('请填写所有必填字段');
+        return;
+    }
+    
+    if (!class_name) {
+        alert('请先选择班级');
+        return;
+    }
+    
+    // 计算截止时间（当前时间 + 指定分钟数）
+    const deadline = new Date();
+    deadline.setMinutes(deadline.getMinutes() + parseInt(deadlineMinutes));
+    
+    const data = {
+        task_name: taskName,
+        class_name: class_name,
+        task_type: taskType,
+        weight_percentage: parseFloat(weightPercentage),
+        deadline: deadline.toISOString()
+    };
+    
+    fetch('/teacher/create_evaluation_task', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('评价任务创建成功！');
+            bootstrap.Modal.getInstance(document.getElementById('createEvaluationModal')).hide();
+            // 清空表单
+            document.getElementById('createEvaluationForm').reset();
+            document.getElementById('weightPercentage').value = '100';
+            document.getElementById('deadline').value = '30';
+            // 刷新页面或更新任务列表
+            location.reload();
+        } else {
+            alert('创建失败：' + data.message);
+        }
+    })
+    .catch(error => {
+        alert('创建失败：' + error);
+    });
+}
+
+function viewEvaluations() {
+    // TODO: 实现查看评价任务功能
+    alert('查看评价任务功能待实现');
+}
+
+function exportResults() {
+    const classSelect = document.getElementById('classSelect');
+    const selectedClass = classSelect.value;
+    
+    if (!selectedClass) {
+        alert('请先选择班级');
+        return;
+    }
+    
+    // 创建下载链接
+    const downloadUrl = `/teacher/export_grades?class=${encodeURIComponent(selectedClass)}`;
+    
+    // 创建临时链接并触发下载
+    const link = document.createElement('a');
+    link.href = downloadUrl;
+    link.download = `${selectedClass}_成绩表.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+function deleteEvaluationTask(taskId, taskName) {
+    if (!confirm(`确定要删除评价任务"${taskName}"吗？\n\n这将删除：\n- 该任务的所有评价结果\n- 该任务本身\n\n此操作不可撤销！`)) {
+        return;
+    }
+    
+    const data = {
+        task_id: taskId
+    };
+    
+    fetch('/teacher/delete_evaluation_task', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('评价任务删除成功！');
+            location.reload(); // 刷新页面
+        } else {
+            alert('删除失败：' + data.message);
+        }
+    })
+    .catch(error => {
+        alert('删除失败：' + error);
+    });
+}
+
+function viewTaskDetails(taskId) {
+    fetch(`/teacher/get_evaluation_task_details/${taskId}`)
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showTaskDetails(data);
+        } else {
+            alert('获取任务详情失败：' + data.message);
+        }
+    })
+    .catch(error => {
+        alert('获取任务详情失败：' + error);
+    });
+}
+
+function showTaskDetails(data) {
+    const modalTitle = document.getElementById('taskDetailsModalTitle');
+    const modalBody = document.getElementById('taskDetailsModalBody');
+    
+    modalTitle.textContent = `评价任务详情 - ${data.task.task_name}`;
+    
+    let html = `
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <h6>任务信息</h6>
+                <table class="table table-sm">
+                    <tr><td><strong>任务名称：</strong></td><td>${data.task.task_name}</td></tr>
+                    <tr><td><strong>评价类型：</strong></td><td>${data.task.task_type === 'group_evaluation' ? '小组评价' : '组内互评'}</td></tr>
+                    <tr><td><strong>权重：</strong></td><td>${data.task.weight_percentage}%</td></tr>
+                    <tr><td><strong>状态：</strong></td><td>${data.task.status === 'active' ? '进行中' : '已结束'}</td></tr>
+                    <tr><td><strong>创建时间：</strong></td><td>${new Date(data.task.created_at).toLocaleString()}</td></tr>
+                    ${data.task.deadline ? `<tr><td><strong>截止时间：</strong></td><td>${new Date(data.task.deadline).toLocaleString()}</td></tr>` : ''}
+                </table>
+            </div>
+            <div class="col-md-6">
+                <h6>统计信息</h6>
+                <table class="table table-sm">
+                    <tr><td><strong>总评价数：</strong></td><td>${data.results.length}</td></tr>
+                    <tr><td><strong>参与学生数：</strong></td><td>${new Set(data.results.map(r => r.evaluator_name)).size}</td></tr>
+                </table>
+            </div>
+        </div>
+    `;
+    
+    if (data.task.task_type === 'group_evaluation') {
+        html += showGroupEvaluationDetails(data);
+    } else {
+        html += showPeerEvaluationDetails(data);
+    }
+    
+    modalBody.innerHTML = html;
+    
+    const modal = new bootstrap.Modal(document.getElementById('taskDetailsModal'));
+    modal.show();
+}
+
+function showGroupEvaluationDetails(data) {
+    let html = `
+        <div class="row">
+            <div class="col-12">
+                <h6>小组统计</h6>
+                <div class="table-responsive">
+                    <table class="table table-striped table-sm">
+                        <thead>
+                            <tr>
+                                <th>小组</th>
+                                <th>评价次数</th>
+                                <th>平均分</th>
+                                <th>总分</th>
+                                <th>排名</th>
+                                <th>映射分数</th>
+                                <th>加权分</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+    `;
+    
+    data.group_stats.forEach(stat => {
+        // 根据排名设置颜色
+        let rankClass = '';
+        if (stat.rank_letter === 'A') rankClass = 'text-success';
+        else if (stat.rank_letter === 'B') rankClass = 'text-primary';
+        else if (stat.rank_letter === 'C') rankClass = 'text-warning';
+        else if (stat.rank_letter === 'D') rankClass = 'text-danger';
+        
+        html += `
+            <tr>
+                <td><strong>${stat.group_name}组</strong></td>
+                <td>${stat.evaluation_count || 0}</td>
+                <td>${stat.avg_score ? stat.avg_score.toFixed(2) : '0.00'}</td>
+                <td>${stat.total_score || 0}</td>
+                <td><span class="${rankClass}"><strong>${stat.rank_letter}级</strong></span></td>
+                <td><span class="${rankClass}"><strong>${stat.mapped_score}分</strong></span></td>
+                <td><span class="text-info"><strong>${stat.weighted_score || 0}分</strong></span></td>
+            </tr>
+        `;
+    });
+    
+    html += `
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="row mt-4">
+            <div class="col-12">
+                <h6>详细评价记录</h6>
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-striped table-sm">
+                        <thead>
+                            <tr>
+                                <th>评价者</th>
+                                <th>被评价小组</th>
+                                <th>分数</th>
+                                <th>评价时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+    `;
+    
+    data.results.forEach(result => {
+        html += `
+            <tr>
+                <td>${result.evaluator_name}（${result.evaluator_username}）</td>
+                <td><strong>${result.group_name}组</strong></td>
+                <td><span class="badge bg-primary">${result.score}</span></td>
+                <td>${new Date(result.created_at).toLocaleString()}</td>
+            </tr>
+        `;
+    });
+    
+    html += `
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    return html;
+}
+
+function showPeerEvaluationDetails(data) {
+    // 按小组分组学生统计
+    const groupedStats = {};
+    data.student_stats.forEach(stat => {
+        if (!groupedStats[stat.group_name]) {
+            groupedStats[stat.group_name] = [];
+        }
+        groupedStats[stat.group_name].push(stat);
+    });
+    
+    let html = `
+        <div class="row">
+            <div class="col-12">
+                <h6>学生统计（按小组分组）</h6>
+    `;
+    
+    // 按小组名称排序
+    const sortedGroups = Object.keys(groupedStats).sort();
+    
+    sortedGroups.forEach(groupName => {
+        html += `
+            <div class="mb-4">
+                <h6 class="text-primary"><i class="fas fa-users"></i> ${groupName}组</h6>
+                <div class="table-responsive">
+                    <table class="table table-striped table-sm">
+                        <thead>
+                            <tr>
+                                <th>学生</th>
+                                <th>收到评价数</th>
+                                <th>平均分</th>
+                                <th>总分</th>
+                                <th>排名</th>
+                                <th>映射分数</th>
+                                <th>加权分</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+        `;
+        
+        groupedStats[groupName].forEach(stat => {
+            // 根据排名设置颜色
+            let rankClass = '';
+            if (stat.rank_letter === 'A') rankClass = 'text-success';
+            else if (stat.rank_letter === 'B') rankClass = 'text-primary';
+            else if (stat.rank_letter === 'C') rankClass = 'text-warning';
+            else if (stat.rank_letter === 'D') rankClass = 'text-danger';
+            
+            html += `
+                <tr>
+                    <td>${stat.student_name}（${stat.student_username}）</td>
+                    <td>${stat.received_evaluations || 0}</td>
+                    <td>${stat.avg_score ? stat.avg_score.toFixed(2) : '0.00'}</td>
+                    <td>${stat.total_score || 0}</td>
+                    <td><span class="${rankClass}"><strong>${stat.rank_letter}级</strong></span></td>
+                    <td><span class="${rankClass}"><strong>${stat.mapped_score}分</strong></span></td>
+                    <td><span class="text-info"><strong>${stat.weighted_score || 0}分</strong></span></td>
+                </tr>
+            `;
+        });
+        
+        html += `
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    });
+    
+    html += `
+            </div>
+        </div>
+        <div class="row mt-4">
+            <div class="col-12">
+                <h6>详细评价记录</h6>
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-striped table-sm">
+                        <thead>
+                            <tr>
+                                <th>评价者</th>
+                                <th>被评价者</th>
+                                <th>小组</th>
+                                <th>分数</th>
+                                <th>评价时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+    `;
+    
+    data.results.forEach(result => {
+        html += `
+            <tr>
+                <td>${result.evaluator_name}（${result.evaluator_username}）</td>
+                <td>${result.evaluated_name}（${result.evaluated_username}）</td>
+                <td><strong>${result.group_name}组</strong></td>
+                <td><span class="badge bg-primary">${result.score}</span></td>
+                <td>${new Date(result.created_at).toLocaleString()}</td>
+            </tr>
+        `;
+    });
+    
+    html += `
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    return html;
+}
+
+// 倒计时功能
+function updateCountdowns() {
+    {% for task in evaluation_tasks %}
+        {% if task.status == 'active' and task.deadline %}
+            updateSingleCountdown({{ task.id }}, '{{ task.deadline }}');
+        {% endif %}
+    {% endfor %}
+}
+
+function updateSingleCountdown(taskId, deadlineStr) {
+    const deadline = new Date(deadlineStr);
+    const now = new Date();
+    const timeLeft = deadline - now;
+    
+    const countdownElement = document.getElementById(`countdown-${taskId}`);
+    const badgeElement = document.getElementById(`time-remaining-${taskId}`);
+    
+    if (!countdownElement || !badgeElement) return;
+    
+    if (timeLeft > 0) {
+        const hours = Math.floor(timeLeft / (1000 * 60 * 60));
+        const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+        
+        let timeStr = '';
+        if (hours > 0) {
+            timeStr = `${hours}时${minutes}分${seconds}秒`;
+        } else if (minutes > 0) {
+            timeStr = `${minutes}分${seconds}秒`;
+        } else {
+            timeStr = `${seconds}秒`;
+        }
+        
+        countdownElement.textContent = timeStr;
+        
+        // 根据剩余时间改变颜色
+        if (timeLeft < 5 * 60 * 1000) { // 少于5分钟
+            badgeElement.className = 'badge bg-danger';
+        } else if (timeLeft < 30 * 60 * 1000) { // 少于30分钟
+            badgeElement.className = 'badge bg-warning';
+        } else {
+            badgeElement.className = 'badge bg-success';
+        }
+    } else {
+        countdownElement.textContent = '已到期';
+        badgeElement.className = 'badge bg-danger';
+    }
+}
+
+// 页面加载完成后启动倒计时
+document.addEventListener('DOMContentLoaded', function() {
+    updateCountdowns();
+    // 每秒更新一次倒计时
+    setInterval(updateCountdowns, 1000);
+});
+
+</script>
+{% endblock %}

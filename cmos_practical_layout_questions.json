@@ -1,0 +1,224 @@
+{
+  "questions": [
+    {
+      "title": "差分对版图设计实践",
+    "question_content": "设计一个CMOS差分对电路，要求W/L=10/1，请说明版图设计的具体步骤和注意事项。",
+    "question_type": "open",
+    "correct_answer": "",
+    "options": "",
+    "reward_stars": 4,
+    "time_limit": 120,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "电流镜版图设计",
+    "question_content": "设计一个1:2的电流镜电路，如何通过版图设计来保证电流匹配精度？",
+    "question_type": "choice",
+    "correct_answer": "A,B",
+    "options": "[\"A. 使用共质心布局\", \"B. 保持相同的器件方向\", \"C. 使用不同的器件尺寸\", \"D. 随意放置器件\"]",
+    "reward_stars": 3,
+    "time_limit": 90,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "运放输入对版图设计",
+    "question_content": "设计CMOS运算放大器的输入差分对，要求匹配精度达到0.1%，请说明版图设计的关键技术。",
+    "question_type": "open",
+    "correct_answer": "",
+    "options": "",
+    "reward_stars": 5,
+    "time_limit": 150,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图连线优化",
+    "question_content": "在CMOS版图设计中，如何优化连线以减少寄生效应？",
+    "question_type": "choice",
+    "correct_answer": "A,B,C",
+    "options": "[\"A. 使用最短路径\", \"B. 选择合适的线宽\", \"C. 避免不必要的弯曲\", \"D. 使用最粗的连线\"]",
+    "reward_stars": 3,
+    "time_limit": 90,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图屏蔽设计",
+    "question_content": "在CMOS模拟版图中，如何设计屏蔽层来隔离敏感电路？",
+    "question_type": "open",
+    "correct_answer": "",
+    "options": "",
+    "reward_stars": 4,
+    "time_limit": 120,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图对称性设计",
+    "question_content": "在设计对称的模拟电路版图时，应该注意哪些关键因素？",
+    "question_type": "choice",
+    "correct_answer": "A,B,C,D",
+    "options": "[\"A. 保持器件尺寸的一致性\", \"B. 确保版图的几何对称性\", \"C. 考虑工艺梯度的影响\", \"D. 保持相同的器件方向\"]",
+    "reward_stars": 3,
+    "time_limit": 90,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图热管理设计",
+    "question_content": "在CMOS版图设计中，如何通过版图设计来管理热效应？",
+    "question_type": "open",
+    "correct_answer": "",
+    "options": "",
+    "reward_stars": 4,
+    "time_limit": 120,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图寄生参数控制",
+    "question_content": "在CMOS版图设计中，如何控制寄生参数对电路性能的影响？",
+    "question_type": "choice",
+    "correct_answer": "A,B,C",
+    "options": "[\"A. 优化器件布局\", \"B. 合理设计连线\", \"C. 使用屏蔽技术\", \"D. 增加器件尺寸\"]",
+    "reward_stars": 3,
+    "time_limit": 90,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图设计规则应用",
+    "question_content": "在CMOS版图设计中，如何正确应用设计规则来确保版图的可制造性？",
+    "question_type": "open",
+    "correct_answer": "",
+    "options": "",
+    "reward_stars": 3,
+    "time_limit": 100,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图验证流程",
+    "question_content": "在CMOS版图设计中，完整的验证流程包括哪些步骤？",
+    "question_type": "choice",
+    "correct_answer": "A,B,C,D",
+    "options": "[\"A. DRC检查\", \"B. LVS验证\", \"C. 寄生参数提取\", \"D. 后仿真验证\"]",
+    "reward_stars": 3,
+    "time_limit": 90,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图面积优化实践",
+    "question_content": "在CMOS版图设计中，如何在保证性能的前提下优化版图面积？请提供具体的优化策略。",
+    "question_type": "open",
+    "correct_answer": "",
+    "options": "",
+    "reward_stars": 4,
+    "time_limit": 120,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图噪声抑制技术",
+    "question_content": "在CMOS模拟版图设计中，如何通过版图设计来抑制噪声？",
+    "question_type": "choice",
+    "correct_answer": "A,B,C",
+    "options": "[\"A. 使用屏蔽层\", \"B. 合理布局敏感电路\", \"C. 优化电源分配\", \"D. 增加器件尺寸\"]",
+    "reward_stars": 3,
+    "time_limit": 90,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图可靠性设计实践",
+    "question_content": "在CMOS版图设计中，如何通过版图设计来提高电路的可靠性？",
+    "question_type": "open",
+    "correct_answer": "",
+    "options": "",
+    "reward_stars": 4,
+    "time_limit": 120,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图工艺角考虑",
+    "question_content": "在CMOS版图设计中，如何考虑工艺角对电路性能的影响？",
+    "question_type": "choice",
+    "correct_answer": "A,B",
+    "options": "[\"A. 进行工艺角仿真\", \"B. 设计鲁棒的版图\", \"C. 忽略工艺变化\", \"D. 使用固定参数\"]",
+    "reward_stars": 3,
+    "time_limit": 90,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图设计工具使用",
+    "question_content": "在CMOS版图设计中，如何有效使用版图设计工具来提高设计效率？",
+    "question_type": "open",
+    "correct_answer": "",
+    "options": "",
+    "reward_stars": 3,
+    "time_limit": 100,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图层次化设计实践",
+    "question_content": "在CMOS版图设计中，如何实施层次化设计来提高设计效率？",
+    "question_type": "choice",
+    "correct_answer": "A,B,C",
+    "options": "[\"A. 使用标准单元库\", \"B. 模块化设计\", \"C. 参数化设计\", \"D. 随意设计\"]",
+    "reward_stars": 3,
+    "time_limit": 90,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图信号完整性设计",
+    "question_content": "在CMOS版图设计中，如何保证高速信号的完整性？请说明具体的版图技术。",
+    "question_type": "open",
+    "correct_answer": "",
+    "options": "",
+    "reward_stars": 4,
+    "time_limit": 120,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图电源完整性设计",
+    "question_content": "在CMOS版图设计中，如何设计电源分配网络以确保电源完整性？",
+    "question_type": "choice",
+    "correct_answer": "A,B,C,D",
+    "options": "[\"A. 使用多层电源平面\", \"B. 合理设计去耦电容\", \"C. 优化电源路径\", \"D. 控制电源噪声\"]",
+    "reward_stars": 3,
+    "time_limit": 90,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图电磁兼容性设计",
+    "question_content": "在CMOS版图设计中，如何考虑电磁兼容性(EMC)问题？",
+    "question_type": "open",
+    "correct_answer": "",
+    "options": "",
+    "reward_stars": 4,
+    "time_limit": 120,
+    "class_name": "",
+    "creator_id": 1
+  },
+  {
+    "title": "版图设计最佳实践总结",
+    "question_content": "在CMOS版图设计中，有哪些最佳实践可以提高设计质量和效率？",
+    "question_type": "choice",
+    "correct_answer": "A,B,C,D",
+    "options": "[\"A. 遵循设计规则\", \"B. 使用标准单元\", \"C. 进行充分验证\", \"D. 文档化设计过程\"]",
+    "reward_stars": 3,
+    "time_limit": 90,
+    "class_name": "",
+    "creator_id": 1
+  }
+  ]
+}

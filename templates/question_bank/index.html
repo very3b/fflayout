@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+
+{% block title %}题库管理{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-database"></i> 题库管理</h2>
+            <div>
+                <a href="{{ url_for('question_bank.create') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> 创建题目
+                </a>
+                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#importModal">
+                    <i class="fas fa-upload"></i> 导入题目
+                </button>
+                <a href="{{ url_for('question_bank.export', type=current_type, class=current_class) }}" class="btn btn-info">
+                    <i class="fas fa-download"></i> 导出题目
+                </a>
+                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteAllModal">
+                    <i class="fas fa-trash-alt"></i> 删除所有题库
+                </button>
+            </div>
+        </div>
+        
+        <!-- 筛选条件 -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="GET" class="row g-3">
+                    <div class="col-md-3">
+                        <label for="type" class="form-label">题目类型</label>
+                        <select class="form-select" id="type" name="type">
+                            <option value="">全部类型</option>
+                            <option value="choice" {% if current_type == 'choice' %}selected{% endif %}>选择题</option>
+                            <option value="open" {% if current_type == 'open' %}selected{% endif %}>开放式抢答题</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="class" class="form-label">班级</label>
+                        <select class="form-select" id="class" name="class">
+                            <option value="">全部班级</option>
+                            {% for class_name in classes %}
+                                <option value="{{ class_name }}" {% if current_class == class_name %}selected{% endif %}>{{ class_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">&nbsp;</label>
+                        <div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search"></i> 筛选
+                            </button>
+                            <a href="{{ url_for('question_bank.index') }}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> 清除
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- 题目列表 -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-list"></i> 题目列表 ({{ questions|length }} 道)
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if questions %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>标题</th>
+                                    <th>类型</th>
+                                    <th>奖励</th>
+                                    <th>时间限制</th>
+                                    <th>创建时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for question in questions %}
+                                    <tr>
+                                        <td>{{ question.id }}</td>
+                                        <td>
+                                            <div class="question-title" style="max-width: 200px;">
+                                                {{ question.title }}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            {% if question.question_type == 'choice' %}
+                                                <span class="badge bg-primary">选择题</span>
+                                            {% else %}
+                                                <span class="badge bg-info">开放式抢答题</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="text-warning">
+                                                <i class="fas fa-star"></i> {{ question.reward_stars }}
+                                            </span>
+                                        </td>
+                                        <td>{{ question.time_limit }} 秒</td>
+                                        <td>{{ question.created_at }}</td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <a href="{{ url_for('question_bank.use_question', question_id=question.id) }}" 
+                                                   class="btn btn-success" title="使用题目">
+                                                    <i class="fas fa-play"></i>
+                                                </a>
+                                                <a href="{{ url_for('question_bank.edit', question_id=question.id) }}" 
+                                                   class="btn btn-warning" title="编辑">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <button type="button" class="btn btn-danger" 
+                                                        onclick="deleteQuestion({{ question.id }})" title="删除">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-database fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">暂无题目</h5>
+                        <p class="text-muted">点击"创建题目"开始创建您的第一道题目</p>
+                        <a href="{{ url_for('question_bank.create') }}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> 创建题目
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 导入模态框 -->
+<div class="modal fade" id="importModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">导入题目</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('question_bank.import_questions') }}" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="file" class="form-label">选择JSON文件</label>
+                        <input type="file" class="form-control" id="file" name="file" accept=".json" required>
+                        <div class="form-text">
+                            请选择包含题目数据的JSON文件
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">导入</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 删除确认模态框 -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">确认删除</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>确定要删除这道题目吗？此操作不可撤销。</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <form id="deleteForm" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">删除</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 删除所有题库确认模态框 -->
+<div class="modal fade" id="deleteAllModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle"></i> 危险操作
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger">
+                    <h6><i class="fas fa-warning"></i> 警告</h6>
+                    <p class="mb-0">您即将删除题库中的所有题目！</p>
+                </div>
+                <p><strong>此操作将：</strong></p>
+                <ul>
+                    <li>删除题库中的所有题目（共 {{ questions|length }} 道）</li>
+                    <li>此操作不可撤销</li>
+                    <li>建议在删除前先导出题目作为备份</li>
+                </ul>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="confirmDeleteAll">
+                    <label class="form-check-label" for="confirmDeleteAll">
+                        我确认要删除所有题库题目
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <form id="deleteAllForm" method="POST" action="{{ url_for('question_bank.delete_all') }}" style="display: inline;">
+                    <button type="submit" class="btn btn-danger" id="deleteAllBtn" disabled>
+                        <i class="fas fa-trash-alt"></i> 确认删除所有题库
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function deleteQuestion(questionId) {
+    const deleteForm = document.getElementById('deleteForm');
+    deleteForm.action = "{{ url_for('question_bank.delete', question_id=0) }}".replace('0', questionId);
+    
+    const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+    deleteModal.show();
+}
+
+// 处理删除所有题库的确认逻辑
+document.addEventListener('DOMContentLoaded', function() {
+    const confirmCheckbox = document.getElementById('confirmDeleteAll');
+    const deleteAllBtn = document.getElementById('deleteAllBtn');
+    
+    if (confirmCheckbox && deleteAllBtn) {
+        confirmCheckbox.addEventListener('change', function() {
+            deleteAllBtn.disabled = !this.checked;
+        });
+    }
+});
+</script>
+
+<style>
+.question-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+</style>
+{% endblock %}

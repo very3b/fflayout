@@ -1,0 +1,1277 @@
+{% extends "base.html" %}
+
+{% block title %}学生面板 - Peer Review System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-user-graduate"></i> 学生面板</h2>
+        <hr>
+    </div>
+</div>
+
+<!-- 个人信息 -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-user"></i> 个人信息</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <strong>姓名:</strong> {{ session.name }}
+                    </div>
+                    <div class="col-md-3">
+                        <strong>学号:</strong> {{ session.username }}
+                    </div>
+                    <div class="col-md-3">
+                        <strong>班级:</strong> {{ session.class_name }}
+                    </div>
+                    <div class="col-md-3">
+                        <strong>角色:</strong> 学生
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 分组状态 -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-users"></i> 分组状态</h5>
+            </div>
+            <div class="card-body">
+                <div id="groupingStatusContainer">
+                    <div class="text-center">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">加载中...</span>
+                        </div>
+                        <p class="mt-2">正在加载分组状态...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 我的小组 -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-layer-group"></i> 我的小组</h5>
+            </div>
+            <div class="card-body">
+                <div id="myGroupContainer">
+                    <div class="text-center">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">加载中...</span>
+                        </div>
+                        <p class="mt-2">正在加载小组信息...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 评价任务 -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-star"></i> 评价任务</h5>
+            </div>
+            <div class="card-body">
+                <div id="activeEvaluationsContainer">
+                    <div class="text-center">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">加载中...</span>
+                        </div>
+                        <p class="mt-2">正在加载评价任务...</p>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-md-6">
+                        <button class="btn btn-primary btn-group-custom" onclick="viewActiveEvaluations()">
+                            <i class="fas fa-list"></i> 查看进行中的评价
+                        </button>
+                    </div>
+                    <div class="col-md-6">
+                        <button class="btn btn-info btn-group-custom" onclick="viewEvaluationHistory()">
+                            <i class="fas fa-history"></i> 查看我的评价记录
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 得分王 -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-crown"></i> 总分前三名</h5>
+            </div>
+            <div class="card-body">
+                <div id="topScorersContainer">
+                    <div class="text-center">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">加载中...</span>
+                        </div>
+                        <p class="mt-2">正在加载得分王数据...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-star"></i> 星星数前三名</h5>
+            </div>
+            <div class="card-body">
+                <div id="topTicketStarsContainer">
+                    <div class="text-center">
+                        <div class="spinner-border text-warning" role="status">
+                            <span class="visually-hidden">加载中...</span>
+                        </div>
+                        <p class="mt-2">正在加载星星数数据...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 成绩查看 -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-chart-line"></i> 成绩查看</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <button class="btn btn-success btn-group-custom" onclick="viewMyGrades()">
+                            <i class="fas fa-chart-line"></i> 查看我的成绩
+                        </button>
+                    </div>
+                    <div class="col-md-6">
+                        <button class="btn btn-secondary btn-group-custom" onclick="viewGroupRanking()">
+                            <i class="fas fa-trophy"></i> 查看小组排名
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 评价任务模态框 -->
+<div class="modal fade" id="evaluationModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="evaluationModalTitle">评价任务</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="evaluationModalBody">
+                <!-- 动态内容 -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" id="submitEvaluationBtn" onclick="submitEvaluation()">提交评价</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 进行中的评价任务模态框 -->
+<div class="modal fade" id="activeEvaluationsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">进行中的评价任务</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="activeEvaluationsBody">
+                <!-- 动态内容 -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 我的评价记录模态框 -->
+<div class="modal fade" id="evaluationHistoryModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">我的评价记录</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="evaluationHistoryBody">
+                <!-- 动态内容 -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 我的成绩模态框 -->
+<div class="modal fade" id="myGradesModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">我的成绩</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="myGradesBody">
+                <!-- 动态内容 -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 小组排名模态框 -->
+<div class="modal fade" id="groupRankingModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">小组排名</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="groupRankingBody">
+                <!-- 动态内容 -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* 成员显示样式 */
+.members-display {
+    min-height: 40px;
+    padding: 8px;
+    background-color: #f8f9fa;
+    border-radius: 4px;
+    border: 1px solid #dee2e6;
+}
+
+.members-display .badge {
+    font-size: 0.85em;
+    padding: 4px 8px;
+}
+</style>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentTaskId = null;
+let currentEvaluationData = {};
+
+function viewActiveEvaluations() {
+    fetch('/student/get_active_evaluations')
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showActiveEvaluations(data.tasks);
+        } else {
+            alert('获取评价任务失败：' + data.message);
+        }
+    })
+    .catch(error => {
+        alert('获取评价任务失败：' + error);
+    });
+}
+
+function showActiveEvaluations(tasks) {
+    const modalBody = document.getElementById('activeEvaluationsBody');
+    
+    if (tasks.length === 0) {
+        modalBody.innerHTML = '<div class="alert alert-info">当前没有进行中的评价任务</div>';
+    } else {
+        let html = '<div class="list-group">';
+        tasks.forEach(task => {
+            const status = task.is_completed ? 
+                '<span class="badge bg-success">已完成</span>' : 
+                '<span class="badge bg-warning">待完成</span>';
+            
+            const taskType = task.task_type === 'group_evaluation' ? '小组评价' : '组内互评';
+            
+            html += `
+                <div class="list-group-item">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1">${task.task_name}</h6>
+                        ${status}
+                    </div>
+                    <p class="mb-1">类型：${taskType}</p>
+                    <p class="mb-1">权重：${task.weight_percentage}%</p>
+                    <small>创建时间：${new Date(task.created_at).toLocaleString()}</small>
+                    ${!task.is_completed ? `
+                        <div class="mt-2">
+                            <button class="btn btn-primary btn-sm" onclick="startEvaluation(${task.id})">
+                                <i class="fas fa-play"></i> 开始评价
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        });
+        html += '</div>';
+        modalBody.innerHTML = html;
+    }
+    
+    const modal = new bootstrap.Modal(document.getElementById('activeEvaluationsModal'));
+    modal.show();
+}
+
+function startEvaluation(taskId) {
+    console.log('开始评价，任务ID:', taskId);
+    currentTaskId = taskId;
+    
+    // 先关闭进行中的评价任务窗口
+    const activeModal = bootstrap.Modal.getInstance(document.getElementById('activeEvaluationsModal'));
+    if (activeModal) {
+        activeModal.hide();
+    }
+    
+    fetch(`/student/get_evaluation_form/${taskId}`)
+    .then(response => response.json())
+    .then(data => {
+        console.log('获取评价表单响应:', data);
+        if (data.success) {
+            showEvaluationForm(data);
+        } else {
+            alert('获取评价表单失败：' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('获取评价表单错误:', error);
+        alert('获取评价表单失败：' + error);
+    });
+}
+
+function showEvaluationForm(data) {
+    console.log('显示评价表单:', data);
+    const modalTitle = document.getElementById('evaluationModalTitle');
+    const modalBody = document.getElementById('evaluationModalBody');
+    
+    modalTitle.textContent = data.task.task_name;
+    
+    if (data.type === 'group_evaluation') {
+        showGroupEvaluationForm(data, modalBody);
+    } else if (data.type === 'peer_evaluation') {
+        showPeerEvaluationForm(data, modalBody);
+    }
+    
+    // 使用Bootstrap原生方式显示模态框
+    console.log('准备显示模态框');
+    const modal = new bootstrap.Modal(document.getElementById('evaluationModal'));
+    modal.show();
+}
+
+function showGroupEvaluationForm(data, modalBody) {
+    let html = `
+        <div class="alert alert-info">
+            <h6><i class="fas fa-info-circle"></i> 小组评价说明</h6>
+            <p>请对所有小组进行A/B/C/D评级，每个等级只能使用一次：</p>
+            <ul>
+                <li><strong>A级（权重5）：</strong>表现最佳的小组</li>
+                <li><strong>B级（权重4）：</strong>表现良好的小组</li>
+                <li><strong>C级（权重3）：</strong>表现一般的小组</li>
+                <li><strong>D级（权重2）：</strong>表现较差的小组</li>
+            </ul>
+        </div>
+        <div class="row">
+    `;
+    
+    data.groups.forEach(group => {
+        // 构建成员姓名列表
+        let membersList = '';
+        if (group.members && group.members.length > 0) {
+            membersList = group.members.map(member => 
+                `<span class="badge bg-light text-dark me-1 mb-1">${member.name}</span>`
+            ).join('');
+        } else {
+            membersList = '<span class="text-muted">暂无成员</span>';
+        }
+        
+        html += `
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h6 class="mb-0"><strong>${group.group_name}组</strong></h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>小组成员：</strong></label>
+                            <div class="members-display">
+                                ${membersList}
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label"><strong>评价等级：</strong></label>
+                            <select class="form-select group-evaluation-select" data-group-id="${group.id}">
+                                <option value="">请选择等级</option>
+                                <option value="5">A级（权重5）</option>
+                                <option value="4">B级（权重4）</option>
+                                <option value="3">C级（权重3）</option>
+                                <option value="2">D级（权重2）</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    html += '</div>';
+    modalBody.innerHTML = html;
+    
+    // 添加重复选择验证
+    document.querySelectorAll('.group-evaluation-select').forEach(select => {
+        select.addEventListener('change', validateGroupEvaluation);
+    });
+}
+
+function showPeerEvaluationForm(data, modalBody) {
+    let html = `
+        <div class="alert alert-info">
+            <h6><i class="fas fa-info-circle"></i> 组内互评说明</h6>
+            <p>请对本组所有成员（包括自己）按贡献值进行排序，每个分数只能使用一次：</p>
+            <ul>
+                <li><strong>10分：</strong>贡献最大</li>
+                <li><strong>9分：</strong>贡献较大</li>
+                <li><strong>8分：</strong>贡献中等</li>
+                <li><strong>7分：</strong>贡献较小</li>
+            </ul>
+        </div>
+        <div class="row">
+    `;
+    
+    data.members.forEach(member => {
+        html += `
+            <div class="col-md-6 mb-3">
+                <label class="form-label"><strong>${member.name}（${member.username}）</strong></label>
+                <select class="form-select peer-evaluation-select" data-user-id="${member.id}">
+                    <option value="">请选择分数</option>
+                    <option value="10">10分</option>
+                    <option value="9">9分</option>
+                    <option value="8">8分</option>
+                    <option value="7">7分</option>
+                </select>
+            </div>
+        `;
+    });
+    
+    html += '</div>';
+    modalBody.innerHTML = html;
+    
+    // 添加重复选择验证
+    document.querySelectorAll('.peer-evaluation-select').forEach(select => {
+        select.addEventListener('change', validatePeerEvaluation);
+    });
+}
+
+function validateGroupEvaluation() {
+    const selects = document.querySelectorAll('.group-evaluation-select');
+    const selectedValues = Array.from(selects).map(s => s.value).filter(v => v);
+    const uniqueValues = [...new Set(selectedValues)];
+    
+    if (selectedValues.length !== uniqueValues.length) {
+        alert('每个等级只能使用一次，请重新选择！');
+        return false;
+    }
+    return true;
+}
+
+function validatePeerEvaluation() {
+    const selects = document.querySelectorAll('.peer-evaluation-select');
+    const selectedValues = Array.from(selects).map(s => s.value).filter(v => v);
+    const uniqueValues = [...new Set(selectedValues)];
+    
+    if (selectedValues.length !== uniqueValues.length) {
+        alert('每个分数只能使用一次，请重新选择！');
+        return false;
+    }
+    return true;
+}
+
+function submitEvaluation() {
+    if (!currentTaskId) {
+        alert('没有选择评价任务');
+        return;
+    }
+    
+    const evaluations = [];
+    
+    // 收集小组评价数据
+    const groupSelects = document.querySelectorAll('.group-evaluation-select');
+    if (groupSelects.length > 0) {
+        if (!validateGroupEvaluation()) return;
+        
+        const groupEvaluation = {};
+        groupSelects.forEach(select => {
+            if (select.value) {
+                groupEvaluation[`group_${select.dataset.groupId}`] = parseInt(select.value);
+            }
+        });
+        evaluations.push(groupEvaluation);
+    }
+    
+    // 收集组内互评数据
+    const peerSelects = document.querySelectorAll('.peer-evaluation-select');
+    if (peerSelects.length > 0) {
+        if (!validatePeerEvaluation()) return;
+        
+        const peerEvaluation = {};
+        peerSelects.forEach(select => {
+            if (select.value) {
+                peerEvaluation[`user_${select.dataset.userId}`] = parseInt(select.value);
+            }
+        });
+        evaluations.push(peerEvaluation);
+    }
+    
+    if (evaluations.length === 0) {
+        alert('请完成所有评价项目');
+        return;
+    }
+    
+    const data = {
+        task_id: currentTaskId,
+        evaluations: evaluations
+    };
+    
+    fetch('/student/submit_evaluation', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('评价提交成功！');
+            const modal = bootstrap.Modal.getInstance(document.getElementById('evaluationModal'));
+            if (modal) {
+                modal.hide();
+            }
+            // 刷新进行中的评价列表
+            viewActiveEvaluations();
+        } else {
+            alert('提交失败：' + data.message);
+        }
+    })
+    .catch(error => {
+        alert('提交失败：' + error);
+    });
+}
+
+function viewMyEvaluations() {
+    // 实现查看我的评价记录逻辑
+    alert('查看我的评价记录功能待实现');
+}
+
+
+function viewGroupRanking() {
+    fetch('/student/get_group_ranking')
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showGroupRanking(data.my_group, data.ranking_data);
+        } else {
+            alert('获取小组排名失败：' + data.message);
+        }
+    })
+    .catch(error => {
+        alert('获取小组排名失败：' + error);
+    });
+}
+
+function showGroupRanking(myGroup, rankingData) {
+    const modalBody = document.getElementById('groupRankingBody');
+    
+    if (rankingData.length === 0) {
+        modalBody.innerHTML = '<div class="alert alert-info">当前没有小组评价任务</div>';
+    } else {
+        let html = `
+            <div class="row mb-3">
+                <div class="col-12">
+                    <div class="alert alert-info">
+                        <h6 class="mb-0"><i class="fas fa-users"></i> 我的小组：${myGroup.group_name}组</h6>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        rankingData.forEach(task => {
+            html += `
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h6 class="mb-0">
+                            <i class="fas fa-trophy"></i> ${task.task_name}
+                            <span class="badge bg-primary ms-2">小组评价</span>
+                        </h6>
+                        <small class="text-muted">
+                            权重: ${task.weight_percentage}% | 
+                            创建时间: ${new Date(task.created_at).toLocaleString()}
+                        </small>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>排名</th>
+                                        <th>小组名称</th>
+                                        <th>成员数</th>
+                                        <th>总分</th>
+                                        <th>平均分</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+            `;
+            
+            task.group_rankings.forEach(group => {
+                // 根据排名设置颜色
+                let rankClass = '';
+                if (group.rank === 1) rankClass = 'text-success';
+                else if (group.rank === 2) rankClass = 'text-primary';
+                else if (group.rank === 3) rankClass = 'text-warning';
+                else rankClass = 'text-secondary';
+                
+                // 高亮显示我的小组
+                let rowClass = group.is_my_group ? 'table-warning' : '';
+                
+                html += `
+                    <tr class="${rowClass}">
+                        <td><span class="${rankClass}"><strong>第${group.rank}名</strong></span></td>
+                        <td><strong>${group.group_name}组</strong>${group.is_my_group ? ' <span class="badge bg-warning">我的小组</span>' : ''}</td>
+                        <td>${group.member_count}人</td>
+                        <td><strong>${group.total_score}分</strong></td>
+                        <td>${group.avg_score}分</td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        modalBody.innerHTML = html;
+    }
+    
+    const modal = new bootstrap.Modal(document.getElementById('groupRankingModal'));
+    modal.show();
+}
+
+// 实时更新分组状态
+function updateGroupingStatus() {
+    fetch('/student/get_grouping_status')
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'active') {
+            // 检查是否轮到当前用户选择
+            if (data.current_selector_id === {{ session.user_id }}) {
+                showSelectionModal();
+            }
+        }
+    })
+    .catch(error => console.error('Error:', error));
+}
+
+// 显示选择模态框
+function showSelectionModal() {
+    // 实现选择模态框逻辑
+    alert('轮到您选择小组成员了！');
+}
+
+// 每5秒检查一次分组状态
+setInterval(updateGroupingStatus, 5000);
+
+function viewEvaluationHistory() {
+    fetch('/student/get_evaluation_history')
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showEvaluationHistory(data.evaluation_history);
+        } else {
+            alert('获取评价记录失败：' + data.message);
+        }
+    })
+    .catch(error => {
+        alert('获取评价记录失败：' + error);
+    });
+}
+
+function showEvaluationHistory(history) {
+    const modalBody = document.getElementById('evaluationHistoryBody');
+    
+    if (history.length === 0) {
+        modalBody.innerHTML = '<div class="alert alert-info">您还没有任何评价记录</div>';
+    } else {
+        let html = '';
+        
+        history.forEach(task => {
+            const taskTypeText = task.task_type === 'group_evaluation' ? '小组评价' : '组内互评';
+            const statusBadge = task.status === 'active' ? 
+                '<span class="badge bg-success">进行中</span>' : 
+                '<span class="badge bg-secondary">已结束</span>';
+            
+            html += `
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h6 class="mb-0">
+                            <i class="fas fa-tasks"></i> ${task.task_name}
+                            <span class="badge bg-primary ms-2">${taskTypeText}</span>
+                            ${statusBadge}
+                        </h6>
+                        <small class="text-muted">
+                            权重: ${task.weight_percentage}% | 
+                            创建时间: ${new Date(task.created_at).toLocaleString()}
+                        </small>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>评价对象</th>
+                                        <th>分数</th>
+                                        <th>评价时间</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+            `;
+            
+            if (task.records.length === 0) {
+                html += '<tr><td colspan="3" class="text-muted">暂无评价记录</td></tr>';
+            } else {
+                task.records.forEach(record => {
+                    html += `
+                        <tr>
+                            <td><strong>${record.evaluated_target}</strong></td>
+                            <td><span class="badge bg-info">${record.score}分</span></td>
+                            <td>${new Date(record.created_at).toLocaleString()}</td>
+                        </tr>
+                    `;
+                });
+            }
+            
+            html += `
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        modalBody.innerHTML = html;
+    }
+    
+    const modal = new bootstrap.Modal(document.getElementById('evaluationHistoryModal'));
+    modal.show();
+}
+
+function viewMyGrades() {
+    fetch('/student/get_my_grades')
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showMyGrades(data.grades);
+        } else {
+            alert('获取成绩失败：' + data.message);
+        }
+    })
+    .catch(error => {
+        alert('获取成绩失败：' + error);
+    });
+}
+
+function showMyGrades(grades) {
+    const modalBody = document.getElementById('myGradesBody');
+    
+    if (grades.length === 0) {
+        modalBody.innerHTML = '<div class="alert alert-info">您还没有任何成绩记录</div>';
+    } else {
+        let html = '';
+        let totalWeightedScore = 0;
+        let totalWeight = 0;
+        
+        html += `
+            <div class="row mb-3">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="mb-0"><i class="fas fa-chart-line"></i> 成绩概览</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>任务名称</th>
+                                            <th>类型</th>
+                                            <th>权重</th>
+                                            <th>排名</th>
+                                            <th>映射分数</th>
+                                            <th>加权得分</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+        `;
+        
+        grades.forEach(grade => {
+            const taskTypeText = grade.task_type === 'group_evaluation' ? '小组评价' : '组内互评';
+            const rankText = grade.task_type === 'group_evaluation' ? 
+                `${grade.rank}/${grade.total_groups}` : 
+                `${grade.rank}/${grade.total_members}`;
+            
+            // 根据排名设置颜色
+            let rankClass = '';
+            if (grade.mapped_score === 100) rankClass = 'text-success';
+            else if (grade.mapped_score === 80) rankClass = 'text-primary';
+            else if (grade.mapped_score === 60) rankClass = 'text-warning';
+            else if (grade.mapped_score === 40) rankClass = 'text-danger';
+            
+            html += `
+                <tr>
+                    <td><strong>${grade.task_name}</strong></td>
+                    <td><span class="badge bg-info">${taskTypeText}</span></td>
+                    <td>${grade.weight_percentage}%</td>
+                    <td><span class="${rankClass}"><strong>${rankText}</strong></span></td>
+                    <td><span class="${rankClass}"><strong>${grade.mapped_score}分</strong></span></td>
+                    <td><span class="text-info"><strong>${grade.weighted_score}分</strong></span></td>
+                </tr>
+            `;
+            
+            totalWeightedScore += grade.weighted_score;
+            totalWeight += grade.weight_percentage;
+        });
+        
+        html += `
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // 计算综合成绩
+        if (totalWeight > 0) {
+            const averageScore = totalWeightedScore / (totalWeight / 100);
+            html += `
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card border-success">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0"><i class="fas fa-trophy"></i> 综合成绩</h6>
+                            </div>
+                            <div class="card-body text-center">
+                                <h2 class="text-success">${averageScore.toFixed(2)}分</h2>
+                                <p class="mb-0">基于所有任务的加权得分计算</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        modalBody.innerHTML = html;
+    }
+    
+    const modal = new bootstrap.Modal(document.getElementById('myGradesModal'));
+    modal.show();
+}
+
+// 加载得分王数据
+function loadTopScorers() {
+    console.log('开始加载得分王数据...');
+    fetch('/student/get_top_scorers')
+    .then(response => {
+        console.log('响应状态:', response.status);
+        return response.json();
+    })
+    .then(data => {
+        console.log('得分王数据:', data);
+        if (data.success) {
+            showTopScorers(data.top_scorers);
+            showTopTicketStars(data.top_ticket_stars);
+        } else {
+            document.getElementById('topScorersContainer').innerHTML = 
+                '<div class="alert alert-warning">获取得分王数据失败：' + data.message + '</div>';
+            document.getElementById('topTicketStarsContainer').innerHTML = 
+                '<div class="alert alert-warning">获取星星数数据失败：' + data.message + '</div>';
+        }
+    })
+    .catch(error => {
+        console.error('获取得分王数据错误:', error);
+        document.getElementById('topScorersContainer').innerHTML = 
+            '<div class="alert alert-danger">获取得分王数据失败：' + error + '</div>';
+    });
+}
+
+// 显示得分王
+function showTopScorers(topScorers) {
+    console.log('显示得分王数据:', topScorers);
+    const container = document.getElementById('topScorersContainer');
+    
+    if (!topScorers || topScorers.length === 0) {
+        container.innerHTML = '<div class="alert alert-info">暂无得分数据</div>';
+        return;
+    }
+    
+    let html = '<div class="row">';
+    
+    topScorers.forEach((scorer, index) => {
+        let rankClass = '';
+        let rankIcon = '';
+        let cardClass = '';
+        let badgeClass = '';
+        
+        if (index === 0) {
+            // 第1名 - 金色
+            rankClass = 'text-warning';
+            rankIcon = '<i class="fas fa-crown"></i>';
+            cardClass = 'border-warning';
+            badgeClass = 'bg-warning';
+        } else if (index === 1) {
+            // 第2名 - 银色
+            rankClass = 'text-secondary';
+            rankIcon = '<i class="fas fa-medal"></i>';
+            cardClass = 'border-secondary';
+            badgeClass = 'bg-secondary';
+        } else if (index === 2) {
+            // 第3名 - 铜色
+            rankClass = 'text-danger';
+            rankIcon = '<i class="fas fa-award"></i>';
+            cardClass = 'border-danger';
+            badgeClass = 'bg-danger';
+        }
+        
+        html += `
+            <div class="col-md-4 mb-3">
+                <div class="card ${cardClass} h-100">
+                    <div class="card-body text-center">
+                        <div class="mb-3">
+                            <span class="${rankClass}" style="font-size: 2rem;">${rankIcon}</span>
+                        </div>
+                        <h5 class="card-title ${rankClass}">第${index + 1}名</h5>
+                        <h6 class="card-subtitle mb-2 text-muted">${scorer.name}</h6>
+                        <p class="card-text">
+                            <small class="text-muted">学号：${scorer.username}</small><br>
+                            <small class="text-muted">小组：${scorer.group_name || '未分组'}</small>
+                        </p>
+                        <div class="mt-3">
+                            <span class="badge ${badgeClass} fs-6">${scorer.total_score}分</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    html += '</div>';
+    
+    // 如果少于3人，添加占位符
+    while (topScorers.length < 3) {
+        html += `
+            <div class="col-md-4 mb-3">
+                <div class="card border-light h-100">
+                    <div class="card-body text-center">
+                        <div class="mb-3">
+                            <span class="text-muted" style="font-size: 2rem;"><i class="fas fa-user"></i></span>
+                        </div>
+                        <h5 class="card-title text-muted">待定</h5>
+                        <p class="card-text text-muted">暂无数据</p>
+                    </div>
+                </div>
+            </div>
+        `;
+        topScorers.length++;
+    }
+    
+    container.innerHTML = html;
+}
+
+// 显示星星数前三名
+function showTopTicketStars(topTicketStars) {
+    console.log('显示星星数数据:', topTicketStars);
+    const container = document.getElementById('topTicketStarsContainer');
+    
+    if (!topTicketStars || topTicketStars.length === 0) {
+        container.innerHTML = '<div class="alert alert-info">暂无星星数数据</div>';
+        return;
+    }
+    
+    let html = '<div class="row">';
+    
+    topTicketStars.forEach((student, index) => {
+        let rankClass = '';
+        let rankIcon = '';
+        let cardClass = '';
+        let badgeClass = '';
+        
+        if (index === 0) {
+            // 第1名 - 金色
+            rankClass = 'text-warning';
+            rankIcon = '<i class="fas fa-star"></i>';
+            cardClass = 'border-warning';
+            badgeClass = 'bg-warning';
+        } else if (index === 1) {
+            // 第2名 - 银色
+            rankClass = 'text-secondary';
+            rankIcon = '<i class="fas fa-star"></i>';
+            cardClass = 'border-secondary';
+            badgeClass = 'bg-secondary';
+        } else if (index === 2) {
+            // 第3名 - 铜色
+            rankClass = 'text-danger';
+            rankIcon = '<i class="fas fa-star"></i>';
+            cardClass = 'border-danger';
+            badgeClass = 'bg-danger';
+        }
+        
+        html += `
+            <div class="col-md-4 mb-3">
+                <div class="card ${cardClass} h-100">
+                    <div class="card-body text-center">
+                        <div class="mb-3">
+                            <span class="${rankClass}" style="font-size: 2rem;">${rankIcon}</span>
+                        </div>
+                        <h5 class="card-title ${rankClass}">第${index + 1}名</h5>
+                        <h6 class="card-subtitle mb-2 text-muted">${student.name}</h6>
+                        <p class="card-text">
+                            <small class="text-muted">学号：${student.username}</small><br>
+                            <small class="text-muted">小组：${student.group_name || '未分组'}</small>
+                        </p>
+                        <div class="mt-3">
+                            <span class="badge ${badgeClass} fs-6">${student.ticket_stars}⭐</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    html += '</div>';
+    
+    // 如果少于3人，添加占位符
+    while (topTicketStars.length < 3) {
+        html += `
+            <div class="col-md-4 mb-3">
+                <div class="card border-light h-100">
+                    <div class="card-body text-center">
+                        <div class="mb-3">
+                            <span class="text-muted" style="font-size: 2rem;"><i class="fas fa-star"></i></span>
+                        </div>
+                        <h5 class="card-title text-muted">待定</h5>
+                        <p class="card-text text-muted">暂无数据</p>
+                    </div>
+                </div>
+            </div>
+        `;
+        topTicketStars.length++;
+    }
+    
+    container.innerHTML = html;
+}
+
+// 加载分组状态
+function loadGroupingStatus() {
+    console.log('开始加载分组状态...');
+    fetch('/student/get_grouping_status')
+    .then(response => {
+        console.log('分组状态响应状态:', response.status);
+        return response.json();
+    })
+    .then(data => {
+        console.log('分组状态数据:', data);
+        if (data.success) {
+            updateGroupingDisplay(data);
+        } else {
+            document.getElementById('groupingStatusContainer').innerHTML = 
+                '<div class="alert alert-warning">获取分组状态失败：' + data.message + '</div>';
+        }
+    })
+    .catch(error => {
+        console.error('加载分组状态失败:', error);
+        document.getElementById('groupingStatusContainer').innerHTML = 
+            '<div class="alert alert-danger">加载分组状态失败：' + error + '</div>';
+    });
+}
+
+// 更新分组显示
+function updateGroupingDisplay(data) {
+    const statusContainer = document.getElementById('groupingStatusContainer');
+    const groupContainer = document.getElementById('myGroupContainer');
+    
+    if (statusContainer) {
+        let statusHtml = '';
+        if (data.status === 'active') {
+            statusHtml = '<div class="alert alert-info"><i class="fas fa-info-circle"></i> 分组正在进行中，请等待选择...</div>';
+        } else if (data.status === 'paused') {
+            statusHtml = '<div class="alert alert-warning"><i class="fas fa-pause"></i> 分组已暂停</div>';
+        } else if (data.status === 'completed') {
+            statusHtml = '<div class="alert alert-success"><i class="fas fa-check"></i> 分组已完成</div>';
+        } else {
+            statusHtml = '<div class="alert alert-secondary"><i class="fas fa-clock"></i> 尚未开始分组</div>';
+        }
+        statusContainer.innerHTML = statusHtml;
+    }
+    
+    if (groupContainer && data.group) {
+        let groupHtml = '';
+        if (data.group && data.members) {
+            groupHtml = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>小组信息</h6>
+                        <p><strong>小组名称:</strong> ${data.group.group_name}</p>
+                        <p><strong>组长:</strong> ${data.group.leader_name || '未指定'}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>小组成员（按加入顺序）</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>序号</th>
+                                        <th>姓名</th>
+                                        <th>学号</th>
+                                        <th>角色</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+            `;
+            
+            data.members.forEach((member, index) => {
+                const isLeader = member.id === data.group.leader_id;
+                const isCurrentUser = member.id === {{ session.user_id }};
+                groupHtml += `
+                    <tr ${isCurrentUser ? 'class="table-primary"' : ''}>
+                        <td><span class="badge bg-secondary">${index + 1}</span></td>
+                        <td>${member.name}</td>
+                        <td>${member.username}</td>
+                        <td>
+                            ${isLeader ? '<span class="badge bg-warning">组长</span>' : '<span class="badge bg-info">成员</span>'}
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            groupHtml += `
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else {
+            groupHtml = '<div class="alert alert-info"><i class="fas fa-info-circle"></i> 您还没有被分配到任何小组</div>';
+        }
+        groupContainer.innerHTML = groupHtml;
+    }
+}
+
+// 加载活跃评价任务
+function loadActiveEvaluations() {
+    console.log('开始加载活跃评价任务...');
+    fetch('/student/get_active_evaluations')
+    .then(response => {
+        console.log('评价任务响应状态:', response.status);
+        return response.json();
+    })
+    .then(data => {
+        console.log('评价任务数据:', data);
+        if (data.success) {
+            updateActiveEvaluationsDisplay(data.evaluations || []);
+        } else {
+            document.getElementById('activeEvaluationsContainer').innerHTML = 
+                '<div class="alert alert-warning">获取评价任务失败：' + data.message + '</div>';
+        }
+    })
+    .catch(error => {
+        console.error('加载活跃评价任务失败:', error);
+        document.getElementById('activeEvaluationsContainer').innerHTML = 
+            '<div class="alert alert-danger">加载评价任务失败：' + error + '</div>';
+    });
+}
+
+// 更新活跃评价任务显示
+function updateActiveEvaluationsDisplay(evaluations) {
+    const container = document.getElementById('activeEvaluationsContainer');
+    if (!container) return;
+    
+    if (evaluations.length === 0) {
+        container.innerHTML = '<div class="alert alert-info">当前没有进行中的评价任务</div>';
+        return;
+    }
+    
+    let html = '';
+    evaluations.forEach(evaluation => {
+        const statusBadge = evaluation.completed ? 
+            '<span class="badge bg-success">已完成</span>' : 
+            '<span class="badge bg-warning">进行中</span>';
+        
+        html += `
+            <div class="card mb-2">
+                <div class="card-body">
+                    <h6 class="card-title">${evaluation.task_name}</h6>
+                    <p class="card-text">
+                        <small class="text-muted">类型：${evaluation.task_type === 'group_evaluation' ? '小组评价' : '组内互评'}</small><br>
+                        <small class="text-muted">权重：${evaluation.weight_percentage}%</small><br>
+                        ${statusBadge}
+                    </p>
+                    ${!evaluation.completed ? `
+                        <button class="btn btn-primary btn-sm" onclick="startEvaluation(${evaluation.id})">
+                            开始评价
+                        </button>
+                    ` : ''}
+                </div>
+            </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+}
+
+// 页面加载完成后初始化
+document.addEventListener('DOMContentLoaded', function() {
+    loadGroupingStatus();
+    loadActiveEvaluations();
+    loadTopScorers();
+});
+</script>
+{% endblock %}

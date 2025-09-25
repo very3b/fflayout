@@ -1,0 +1,141 @@
+{
+  "export_time": "2024-12-19T12:00:00",
+  "total_questions": 15,
+  "questions": [
+    {
+      "title": "Linux文件权限基础",
+      "question_content": "在Linux系统中，使用chmod命令设置文件权限时，数字755表示什么权限？",
+      "question_type": "choice",
+      "correct_answer": "A",
+      "options": "[\"所有者：读写执行，组：读执行，其他：读执行\", \"所有者：读写，组：读执行，其他：读执行\", \"所有者：读写执行，组：读写，其他：读\", \"所有者：读写执行，组：读写执行，其他：读写执行\"]",
+      "reward_stars": 2,
+      "time_limit": 60
+    },
+    {
+      "title": "Linux目录结构",
+      "question_content": "在Linux系统中，以下哪个目录通常用于存放系统配置文件？",
+      "question_type": "choice",
+      "correct_answer": "B",
+      "options": "[\"/bin\", \"/etc\", \"/usr\", \"/var\"]",
+      "reward_stars": 1,
+      "time_limit": 45
+    },
+    {
+      "title": "Linux进程管理",
+      "question_content": "在Linux系统中，以下哪个命令可以查看当前运行的进程？",
+      "question_type": "choice",
+      "correct_answer": "A,C",
+      "options": "[\"ps\", \"ls\", \"top\", \"cat\"]",
+      "reward_stars": 2,
+      "time_limit": 60
+    },
+    {
+      "title": "Linux文件操作",
+      "question_content": "在Linux系统中，以下哪个命令可以复制文件？",
+      "question_type": "choice",
+      "correct_answer": "A",
+      "options": "[\"cp\", \"mv\", \"rm\", \"mkdir\"]",
+      "reward_stars": 1,
+      "time_limit": 30
+    },
+    {
+      "title": "Linux网络命令",
+      "question_content": "在Linux系统中，以下哪个命令可以测试网络连通性？",
+      "question_type": "choice",
+      "correct_answer": "A,B",
+      "options": "[\"ping\", \"telnet\", \"ls\", \"cd\"]",
+      "reward_stars": 2,
+      "time_limit": 60
+    },
+    {
+      "title": "Linux文本处理",
+      "question_content": "在Linux系统中，以下哪个命令可以搜索文件内容？",
+      "question_type": "choice",
+      "correct_answer": "A",
+      "options": "[\"grep\", \"find\", \"locate\", \"which\"]",
+      "reward_stars": 2,
+      "time_limit": 60
+    },
+    {
+      "title": "Linux压缩解压",
+      "question_content": "在Linux系统中，以下哪个命令可以解压.tar.gz文件？",
+      "question_type": "choice",
+      "correct_answer": "A",
+      "options": "[\"tar -xzf\", \"zip -x\", \"unzip\", \"gzip -d\"]",
+      "reward_stars": 2,
+      "time_limit": 60
+    },
+    {
+      "title": "Linux用户管理",
+      "question_content": "在Linux系统中，以下哪个命令可以添加新用户？",
+      "question_type": "choice",
+      "correct_answer": "A",
+      "options": "[\"useradd\", \"adduser\", \"usermod\", \"passwd\"]",
+      "reward_stars": 2,
+      "time_limit": 60
+    },
+    {
+      "title": "Linux系统信息",
+      "question_content": "在Linux系统中，以下哪个命令可以查看系统内存使用情况？",
+      "question_type": "choice",
+      "correct_answer": "A,B",
+      "options": "[\"free\", \"top\", \"ps\", \"ls\"]",
+      "reward_stars": 2,
+      "time_limit": 60
+    },
+    {
+      "title": "Linux文件系统",
+      "question_content": "在Linux系统中，以下哪个命令可以查看磁盘使用情况？",
+      "question_type": "choice",
+      "correct_answer": "A",
+      "options": "[\"df\", \"du\", \"mount\", \"umount\"]",
+      "reward_stars": 2,
+      "time_limit": 60
+    },
+    {
+      "title": "Linux命令组合使用",
+      "question_content": "请简述如何使用Linux命令组合来查找当前目录下所有包含'error'关键字的.log文件，并统计数量。",
+      "question_type": "open",
+      "correct_answer": "",
+      "options": "",
+      "reward_stars": 3,
+      "time_limit": 120
+    },
+    {
+      "title": "Linux权限管理",
+      "question_content": "请说明Linux系统中文件权限的三种类型（所有者、组、其他）分别代表什么，以及如何修改文件权限。",
+      "question_type": "open",
+      "correct_answer": "",
+      "options": "",
+      "reward_stars": 3,
+      "time_limit": 120
+    },
+    {
+      "title": "Linux进程管理实践",
+      "question_content": "请描述如何在Linux系统中启动一个后台进程，并如何查看和管理该进程。",
+      "question_type": "open",
+      "correct_answer": "",
+      "options": "",
+      "reward_stars": 4,
+      "time_limit": 150
+    },
+    {
+      "title": "Linux网络配置",
+      "question_content": "请说明如何在Linux系统中配置静态IP地址，包括需要修改的配置文件和使用的命令。",
+      "question_type": "open",
+      "correct_answer": "",
+      "options": "",
+      "reward_stars": 4,
+      "time_limit": 150
+    },
+    {
+      "title": "Linux脚本编程",
+      "question_content": "请编写一个简单的bash脚本，实现以下功能：检查指定目录是否存在，如果不存在则创建该目录，并设置适当的权限。",
+      "question_type": "open",
+      "correct_answer": "",
+      "options": "",
+      "reward_stars": 5,
+      "time_limit": 180
+    }
+  ]
+}

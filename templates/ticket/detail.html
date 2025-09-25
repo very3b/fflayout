@@ -1,0 +1,479 @@
+{% extends "base.html" %}
+
+{% block title %}工单详情 - {{ ticket.title }} - Peer Review System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-ticket-alt"></i> 工单详情</h2>
+            <div>
+                {% if session.role == 'teacher' and ticket.status == 'open' %}
+                <button class="btn btn-warning" onclick="closeTicket({{ ticket.id }})">
+                    <i class="fas fa-lock"></i> 关闭工单
+                </button>
+                {% endif %}
+                <a href="{{ url_for('ticket.index') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> 返回列表
+                </a>
+            </div>
+        </div>
+        <hr>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <!-- 工单信息 -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-0">#{{ ticket.id }} {{ ticket.title }}</h5>
+                    <small class="text-muted">
+                        创建者：{{ ticket.creator_name }} ({{ ticket.creator_username }}) | 
+                        创建时间：{{ ticket.created_at }}
+                    </small>
+                </div>
+                <div>
+                    {% if ticket.status == 'open' %}
+                        <span class="badge bg-success">开放</span>
+                    {% else %}
+                        <span class="badge bg-secondary">已关闭</span>
+                    {% endif %}
+                    
+                    {% if ticket.priority == 'high' %}
+                        <span class="badge bg-danger">高优先级</span>
+                    {% elif ticket.priority == 'medium' %}
+                        <span class="badge bg-warning">中优先级</span>
+                    {% else %}
+                        <span class="badge bg-info">低优先级</span>
+                    {% endif %}
+                    
+                    {% if session.username == 'itmgr' %}
+                    <button class="btn btn-sm btn-outline-danger ms-2" onclick="deleteTicket({{ ticket.id }})">
+                        <i class="fas fa-trash"></i> 删除工单
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-body">
+                <p class="card-text">{{ ticket.description }}</p>
+                
+                <!-- 富文本内容显示 -->
+                {% if ticket.content_html %}
+                <div class="mt-3">
+                    <h6>详细内容：</h6>
+                    <div class="rich-content">
+                        {{ ticket.content_html|safe }}
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- 附件显示 -->
+                {% if ticket.files %}
+                <div class="mt-3">
+                    <h6>附件：</h6>
+                    <div class="row">
+                        {% for file in ticket.files %}
+                        <div class="col-md-4 mb-2">
+                            <div class="card">
+                                <div class="card-body p-2">
+                                    <div class="d-flex align-items-center">
+                                        {% if file.file_type in ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg'] %}
+                                        <img src="{{ file.file_path }}" class="img-thumbnail me-2" alt="{{ file.original_name }}" style="width: 40px; height: 40px; object-fit: cover;">
+                                        {% else %}
+                                        <i class="fas fa-file me-2 text-primary" style="font-size: 24px;"></i>
+                                        {% endif %}
+                                        <div class="flex-grow-1">
+                                            <small class="text-muted d-block">{{ file.original_name }}</small>
+                                            <small class="text-muted">{{ "%.1f"|format(file.file_size / 1024) }} KB</small>
+                                        </div>
+                                        <a href="{{ file.file_path }}" class="btn btn-sm btn-outline-primary" download="{{ file.original_name }}">
+                                            <i class="fas fa-download"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- 回复列表 -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-comments"></i> 回复 ({{ ticket.replies|length }})</h5>
+            </div>
+            <div class="card-body">
+                {% if ticket.replies %}
+                    {% for reply in ticket.replies %}
+                    <div class="border-bottom pb-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <strong>{{ reply.author_name }} ({{ reply.author_username }})</strong>
+                                <small class="text-muted"> - {{ reply.created_at }}</small>
+                            </div>
+                            {% if session.role in ['teacher', 'student'] and not reply.rating and reply.author_id != session.user_id %}
+                            <div class="btn-group" role="group">
+                                <button type="button" class="btn btn-sm btn-outline-warning" onclick="rateReply({{ reply.id }}, 1)">
+                                    <i class="fas fa-star"></i> 1星
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-warning" onclick="rateReply({{ reply.id }}, 2)">
+                                    <i class="fas fa-star"></i> 2星
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-warning" onclick="rateReply({{ reply.id }}, 3)">
+                                    <i class="fas fa-star"></i> 3星
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-warning" onclick="rateReply({{ reply.id }}, 4)">
+                                    <i class="fas fa-star"></i> 4星
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-warning" onclick="rateReply({{ reply.id }}, 5)">
+                                    <i class="fas fa-star"></i> 5星
+                                </button>
+                            </div>
+                            {% elif reply.rating %}
+                            <div>
+                                {% for i in range(reply.rating) %}
+                                <i class="fas fa-star text-warning"></i>
+                                {% endfor %}
+                                {% for i in range(5 - reply.rating) %}
+                                <i class="far fa-star text-muted"></i>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <p class="mb-2">{{ reply.content }}</p>
+                        
+                        <!-- 富文本回复内容显示 -->
+                        {% if reply.content_html %}
+                        <div class="mt-2">
+                            <div class="rich-content">
+                                {{ reply.content_html|safe }}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- 回复附件 -->
+                        {% if reply.files %}
+                        <div class="mt-2">
+                            <h6>附件：</h6>
+                            <div class="row">
+                                {% for file in reply.files %}
+                                <div class="col-md-4 mb-2">
+                                    <div class="card">
+                                        <div class="card-body p-2">
+                                            <div class="d-flex align-items-center">
+                                                {% if file.file_type in ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg'] %}
+                                                <img src="{{ file.file_path }}" class="img-thumbnail me-2" alt="{{ file.original_name }}" style="width: 40px; height: 40px; object-fit: cover;">
+                                                {% else %}
+                                                <i class="fas fa-file me-2 text-primary" style="font-size: 24px;"></i>
+                                                {% endif %}
+                                                <div class="flex-grow-1">
+                                                    <small class="text-muted d-block">{{ file.original_name }}</small>
+                                                    <small class="text-muted">{{ "%.1f"|format(file.file_size / 1024) }} KB</small>
+                                                </div>
+                                                <a href="{{ file.file_path }}" class="btn btn-sm btn-outline-primary" download="{{ file.original_name }}">
+                                                    <i class="fas fa-download"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-muted">
+                        <i class="fas fa-comment-slash"></i> 暂无回复
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- 回复表单 -->
+        {% if ticket.status == 'open' %}
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-reply"></i> 添加回复</h5>
+            </div>
+            <div class="card-body">
+                <form id="replyForm" enctype="multipart/form-data">
+                    <input type="hidden" name="ticket_id" value="{{ ticket.id }}">
+                    
+                    <div class="mb-3">
+                        <label for="content_html" class="form-label">回复内容（支持图文混编） <span class="text-danger">*</span></label>
+                        <div class="form-text mb-2">您可以使用富文本编辑器编写回复，支持插入图片、设置格式、添加链接等</div>
+                        <div id="replyEditor" style="height: 300px;"></div>
+                        <input type="hidden" id="content_html" name="content_html">
+                        <input type="hidden" id="content" name="content">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="files" class="form-label">附件（可选）</label>
+                        <input type="file" class="form-control" id="files" name="files" multiple>
+                        <div class="form-text">支持图片、文档、压缩包等格式（PNG, JPG, PDF, DOC, ZIP, TAR, RAR等）</div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i> 发送回复
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+// 发送回复
+document.getElementById('replyForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    // 移除ticket_id，因为现在从URL路径获取
+    formData.delete('ticket_id');
+    
+    fetch('{{ url_for("ticket.reply", ticket_id=ticket.id) }}', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('回复成功！');
+            location.reload();
+        } else {
+            alert('回复失败：' + data.message);
+        }
+    })
+    .catch(error => {
+        alert('回复失败：' + error);
+    });
+});
+
+// 评价回复
+function rateReply(replyId, rating) {
+    const formData = new FormData();
+    formData.append('rating', rating);
+    
+    fetch(`/ticket/reply/${replyId}/rate`, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('评价成功！');
+            location.reload();
+        } else {
+            alert('评价失败：' + data.message);
+        }
+    })
+    .catch(error => {
+        alert('评价失败：' + error);
+    });
+}
+
+// 关闭工单
+function closeTicket(ticketId) {
+    if (confirm('确定要关闭这个工单吗？')) {
+        fetch(`/ticket/${ticketId}/close`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('工单已关闭！');
+                location.reload();
+            } else {
+                alert('关闭失败：' + data.message);
+            }
+        })
+        .catch(error => {
+            alert('关闭失败：' + error);
+        });
+    }
+}
+
+function deleteTicket(ticketId) {
+    if (confirm('确定要删除这个工单吗？删除后将无法恢复！')) {
+        fetch(`/ticket/${ticketId}/delete`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('工单删除成功');
+                window.location.href = '/ticket/';
+            } else {
+                alert('删除失败：' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('删除工单失败:', error);
+            alert('删除工单失败：' + error);
+        });
+    }
+}
+
+// 等待Quill.js加载完成后初始化编辑器
+document.addEventListener('DOMContentLoaded', function() {
+    // 初始化回复编辑器
+    var replyQuill = new Quill('#replyEditor', {
+        theme: 'snow',
+        modules: {
+            toolbar: [
+                [{ 'header': [1, 2, 3, false] }],
+                ['bold', 'italic', 'underline', 'strike'],
+                [{ 'color': [] }, { 'background': [] }],
+                [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                ['blockquote', 'code-block'],
+                ['link', 'image'],
+                ['clean']
+            ]
+        }
+    });
+
+    // 自定义回复编辑器图片上传处理
+    var replyToolbar = replyQuill.getModule('toolbar');
+    replyToolbar.addHandler('image', function() {
+        var input = document.createElement('input');
+        input.setAttribute('type', 'file');
+        input.setAttribute('accept', 'image/*');
+        input.click();
+        
+        input.onchange = function() {
+            var file = input.files[0];
+            if (file) {
+                var formData = new FormData();
+                formData.append('image', file);
+                
+                fetch('/ticket/upload-image', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        var range = replyQuill.getSelection();
+                        replyQuill.insertEmbed(range.index, 'image', data.url);
+                    } else {
+                        alert('图片上传失败：' + data.message);
+                    }
+                })
+                .catch(error => {
+                    alert('图片上传失败：' + error);
+                });
+            }
+        };
+    });
+
+    // 回复表单提交时获取编辑器内容
+    document.getElementById('replyForm').addEventListener('submit', function() {
+        var htmlContent = replyQuill.root.innerHTML;
+        var textContent = replyQuill.getText().trim();
+        
+        console.log('提交时的HTML内容:', htmlContent);
+        console.log('提交时的文本内容:', textContent);
+        
+        document.getElementById('content_html').value = htmlContent;
+        document.getElementById('content').value = textContent;
+        
+        console.log('设置后的content_html值:', document.getElementById('content_html').value);
+        console.log('设置后的content值:', document.getElementById('content').value);
+    });
+});
+</script>
+
+<!-- Quill.js CDN -->
+<link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+<script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+
+<style>
+.container-fluid {
+    max-width: 100%;
+    padding-left: 15px;
+    padding-right: 15px;
+}
+
+.card {
+    max-width: 100%;
+}
+
+#replyEditor {
+    max-width: 100%;
+}
+.rich-content {
+    border: 1px solid #e9ecef;
+    border-radius: 0.375rem;
+    padding: 1rem;
+    background-color: #f8f9fa;
+    min-height: 50px;
+}
+
+.rich-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.25rem;
+    margin: 0.5rem 0;
+}
+
+.rich-content h1, .rich-content h2, .rich-content h3 {
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.rich-content p {
+    margin-bottom: 0.5rem;
+}
+
+.rich-content ul, .rich-content ol {
+    margin-bottom: 0.5rem;
+    padding-left: 1.5rem;
+}
+
+.rich-content blockquote {
+    border-left: 4px solid #dee2e6;
+    padding-left: 1rem;
+    margin: 1rem 0;
+    font-style: italic;
+    color: #6c757d;
+}
+
+.rich-content code {
+    background-color: #f8f9fa;
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.25rem;
+    font-family: 'Courier New', monospace;
+}
+
+.rich-content pre {
+    background-color: #f8f9fa;
+    padding: 1rem;
+    border-radius: 0.25rem;
+    overflow-x: auto;
+}
+
+.rich-content a {
+    color: #0d6efd;
+    text-decoration: none;
+}
+
+.rich-content a:hover {
+    text-decoration: underline;
+}
+</style>
+
+{% endblock %}

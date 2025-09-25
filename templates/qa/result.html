@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}问答结果 - {{ activity.title }} - Peer Review System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-check-circle"></i> 问答结果</h2>
+            <a href="{{ url_for('qa.index') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> 返回列表
+            </a>
+        </div>
+        <hr>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">{{ activity.title }}</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <h6>题目：</h6>
+                    <div class="question-content">
+                        {{ activity.question_content|replace('\n', '<br>')|safe }}
+                    </div>
+                </div>
+                
+                {% if user_response %}
+                    {% if activity.question_type == 'choice' %}
+                        <div class="mb-4">
+                            <h6>您的答案：</h6>
+                            <div class="alert {% if user_response.is_correct %}alert-success{% else %}alert-danger{% endif %}">
+                                {% set options = activity.options|from_json %}
+                                {% set user_answers = user_response.answer.split(',') %}
+                                <strong>
+                                    {% for answer in user_answers %}
+                                        {{ answer }}. {{ options[answer|int] }}{% if not loop.last %}, {% endif %}
+                                    {% endfor %}
+                                </strong>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="mb-4">
+                            <h6>您的抢答信息：</h6>
+                            <div class="alert alert-info">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <strong><i class="fas fa-clock"></i> 抢答时间：</strong>
+                                        <span class="text-primary">{{ user_response.response_time }}</span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong><i class="fas fa-trophy"></i> 抢答排位：</strong>
+                                        <span class="text-warning">第 {{ user_rank }} 名</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                    
+                    {% if activity.question_type == 'choice' %}
+                        <div class="mb-4">
+                            <h6>正确答案：</h6>
+                            {% set options = activity.options|from_json %}
+                            {% set correct_answers = activity.correct_answer.split(',') %}
+                            <div class="alert alert-info">
+                                <strong>
+                                    {% for answer in correct_answers %}
+                                        {{ answer }}. {{ options[answer|int] }}{% if not loop.last %}, {% endif %}
+                                    {% endfor %}
+                                </strong>
+                            </div>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            {% if activity.question_type == 'choice' %}
+                                <div class="card {% if user_response.is_correct %}border-success{% else %}border-danger{% endif %}">
+                                    <div class="card-body text-center">
+                                        <h5 class="card-title">
+                                            {% if user_response.is_correct %}
+                                                <i class="fas fa-check-circle text-success"></i> 回答正确
+                                            {% else %}
+                                                <i class="fas fa-times-circle text-danger"></i> 回答错误
+                                            {% endif %}
+                                        </h5>
+                                        <p class="card-text">
+                                            {% if user_response.is_correct %}
+                                                恭喜您答对了！
+                                            {% else %}
+                                                很遗憾，答案不正确。
+                                            {% endif %}
+                                        </p>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <div class="card border-info">
+                                    <div class="card-body text-center">
+                                        <h5 class="card-title">
+                                            <i class="fas fa-bolt text-info"></i> 抢答成功
+                                        </h5>
+                                        <p class="card-text">
+                                            恭喜您成功抢答！
+                                        </p>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card border-warning">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">
+                                        <i class="fas fa-star text-warning"></i> 获得星星
+                                    </h5>
+                                    <p class="card-text">
+                                        <span class="h4">{{ user_response.stars_earned }}</span> 星
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i> 您没有参与这次问答活动。
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-info-circle"></i> 活动信息</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <strong>类型：</strong>
+                    {% if activity.question_type == 'choice' %}
+                        <span class="badge bg-primary">选择题</span>
+                    {% else %}
+                        <span class="badge bg-info">开放式抢答题</span>
+                    {% endif %}
+                </div>
+                <div class="mb-2">
+                    <strong>奖励星星：</strong> {{ activity.reward_stars }} 星
+                </div>
+                <div class="mb-2">
+                    <strong>面向班级：</strong> {{ activity.class_name }}
+                </div>
+                <div class="mb-2">
+                    <strong>创建者：</strong> {{ activity.creator_name }}
+                </div>
+                {% if user_response %}
+                <div class="mb-2">
+                    <strong>提交时间：</strong> {{ user_response.response_time }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-trophy"></i> 继续挑战</h6>
+            </div>
+            <div class="card-body">
+                <p class="card-text">参与更多问答活动，获得更多星星奖励！</p>
+                <a href="{{ url_for('qa.index') }}" class="btn btn-primary">
+                    <i class="fas fa-question-circle"></i> 查看其他活动
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

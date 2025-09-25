@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}我问你们答 - 学生参与 - Peer Review System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-question-circle"></i> 我问你们答</h2>
+        <hr>
+    </div>
+</div>
+
+<div class="row">
+    <!-- 进行中的问答活动 -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-list"></i> 问答活动列表</h5>
+            </div>
+            <div class="card-body">
+                {% if activities %}
+                    {% for activity in activities %}
+                    <div class="card mb-3 {% if activity.status == 'active' %}border-success{% elif activity.status == 'finished' %}border-secondary{% else %}border-warning{% endif %}">
+                        <div class="card-header {% if activity.status == 'active' %}bg-success{% elif activity.status == 'finished' %}bg-secondary{% else %}bg-warning{% endif %} text-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0">{{ activity.title }}</h6>
+                                <span class="badge bg-light text-dark">
+                                    <i class="fas fa-star"></i> {{ activity.reward_stars }} 星奖励
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="question-preview">
+                                {{ activity.question_content|replace('\n', '<br>')|safe }}
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <small class="text-muted">
+                                        类型：{% if activity.question_type == 'choice' %}选择题{% else %}开放式抢答题{% endif %} | 
+                                        时间限制：{{ activity.time_limit }} 秒
+                                    </small>
+                                    {% if activity.question_type == 'open' %}
+                                        <div class="mt-2">
+                                            <span class="badge {% if activity.status == 'active' %}bg-success{% elif activity.status == 'finished' %}bg-secondary{% else %}bg-warning{% endif %} text-white">
+                                                <i class="fas fa-clock"></i> 
+                                                <span class="countdown-timer" data-time-limit="{{ activity.time_limit }}" data-start-time="{{ activity.start_time }}" data-status="{{ activity.status }}">
+                                                    {% if activity.status == 'active' %}计算中...{% else %}计算中...{% endif %}
+                                                </span>
+                                            </span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                {% if activity.status == 'active' %}
+                                    <a href="{{ url_for('qa.participate', activity_id=activity.id) }}" class="btn btn-success">
+                                        <i class="fas fa-play"></i> 参与答题
+                                    </a>
+                                {% elif activity.status == 'finished' %}
+                                    <a href="{{ url_for('qa.result', activity_id=activity.id) }}" class="btn btn-info">
+                                        <i class="fas fa-eye"></i> 查看结果
+                                    </a>
+                                {% else %}
+                                    <span class="btn btn-secondary disabled">
+                                        <i class="fas fa-clock"></i> 未开始
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-muted">
+                        <i class="fas fa-info-circle"></i> 当前没有问答活动
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- 排行榜 -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-trophy"></i> 问答排行榜</h5>
+            </div>
+            <div class="card-body">
+                {% if leaderboard %}
+                    {% for student in leaderboard %}
+                    <div class="d-flex justify-content-between align-items-center mb-2 {% if loop.index <= 3 %}border-bottom pb-2{% endif %}">
+                        <div class="d-flex align-items-center">
+                            {% if loop.index == 1 %}
+                                <i class="fas fa-crown text-warning me-2"></i>
+                            {% elif loop.index == 2 %}
+                                <i class="fas fa-medal text-secondary me-2"></i>
+                            {% elif loop.index == 3 %}
+                                <i class="fas fa-award text-warning me-2"></i>
+                            {% else %}
+                                <span class="badge bg-secondary me-2">{{ loop.index }}</span>
+                            {% endif %}
+                            <div>
+                                <strong>{{ student.name }}</strong>
+                                <br>
+                                <small class="text-muted">{{ student.username }}</small>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-warning">{{ student.total_stars }} 星</span>
+                            <br>
+                            <small class="text-muted">{{ student.correct_responses }}/{{ student.total_responses }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-muted">
+                        <i class="fas fa-info-circle"></i> 暂无排行榜数据
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// 倒计时功能
+function updateCountdown() {
+    const timers = document.querySelectorAll('.countdown-timer');
+    
+    timers.forEach(timer => {
+        const timeLimit = parseInt(timer.getAttribute('data-time-limit'));
+        const startTime = timer.getAttribute('data-start-time');
+        const status = timer.getAttribute('data-status');
+        
+        // 根据活动状态处理
+        if (status === 'draft') {
+            timer.textContent = '未开始';
+            timer.closest('.badge').className = 'badge bg-warning text-dark';
+            return;
+        }
+        
+        // 对所有已开始的活动（包括已结束的）都计算倒计时
+        if (startTime && startTime !== 'None' && startTime !== '') {
+            try {
+                // 解析开始时间（处理不同的时间格式）
+                let start;
+                if (startTime.includes('T')) {
+                    // ISO格式：2024-01-01T12:00:00
+                    start = new Date(startTime);
+                } else if (startTime.includes(' ')) {
+                    // 数据库格式：2024-01-01 12:00:00
+                    // 数据库现在使用本地时间，直接解析
+                    start = new Date(startTime.replace(' ', 'T'));
+                } else {
+                    start = new Date(startTime);
+                }
+                
+                const now = new Date();
+                
+                // 检查时间是否有效
+                if (isNaN(start.getTime())) {
+                    timer.textContent = '时间格式错误';
+                    timer.closest('.badge').className = 'badge bg-secondary text-white';
+                    return;
+                }
+                
+                const elapsed = Math.floor((now - start) / 1000);
+                const remaining = timeLimit - elapsed;
+                
+                if (remaining > 0) {
+                    // 活动还在进行中
+                    const minutes = Math.floor(remaining / 60);
+                    const seconds = remaining % 60;
+                    const timeStr = minutes > 0 ? `${minutes}:${seconds.toString().padStart(2, '0')}` : `${seconds}秒`;
+                    
+                    timer.textContent = `剩余 ${timeStr}`;
+                    
+                    // 根据剩余时间改变颜色
+                    const badge = timer.closest('.badge');
+                    if (remaining <= 30) {
+                        badge.className = 'badge bg-danger text-white';
+                    } else if (remaining <= 60) {
+                        badge.className = 'badge bg-warning text-dark';
+                    } else {
+                        badge.className = 'badge bg-success text-white';
+                    }
+                } else {
+                    // 活动已结束，显示超时时间
+                    const overtime = Math.abs(remaining);
+                    const minutes = Math.floor(overtime / 60);
+                    const seconds = overtime % 60;
+                    const timeStr = minutes > 0 ? `${minutes}:${seconds.toString().padStart(2, '0')}` : `${seconds}秒`;
+                    
+                    timer.textContent = `超时 ${timeStr}`;
+                    timer.closest('.badge').className = 'badge bg-secondary text-white';
+                }
+            } catch (error) {
+                console.error('倒计时计算错误:', error);
+                timer.textContent = '计算错误';
+                timer.closest('.badge').className = 'badge bg-secondary text-white';
+            }
+        } else {
+            // 默认情况
+            timer.textContent = '未开始';
+            timer.closest('.badge').className = 'badge bg-warning text-dark';
+        }
+    });
+}
+
+// 页面加载时初始化倒计时
+document.addEventListener('DOMContentLoaded', function() {
+    updateCountdown();
+    
+    // 每秒更新倒计时
+    setInterval(updateCountdown, 1000);
+});
+</script>
+{% endblock %}
